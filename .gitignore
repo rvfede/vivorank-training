@@ -1,0 +1,2 @@
+# Codex Playbook run artifacts (kept locally for audit, excluded from Git).
+.tmp/codex-plan-orchestrator/

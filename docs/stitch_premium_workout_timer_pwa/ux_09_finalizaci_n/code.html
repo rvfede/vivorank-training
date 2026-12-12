@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrenamiento Finalizado — TrainFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C8FF00',
+        'on-primary': '#161F00',
+        'primary-container': '#263300',
+        'on-primary-container': '#D9FF75',
+        'secondary': '#38BDF8',
+        'on-secondary': '#001E2C',
+        'secondary-container': '#0A3042',
+        'on-secondary-container': '#C4E7FF',
+        'tertiary': '#FFB800',
+        'on-tertiary': '#271900',
+        'tertiary-container': '#3D2900',
+        'on-tertiary-container': '#FFDEA8',
+        'rest-exercise': '#2DD4BF',
+        'on-rest-exercise': '#00201C',
+        'rest-exercise-container': '#09342F',
+        'on-rest-exercise-container': '#B2F5EA',
+        'success': '#22C55E',
+        'on-success': '#042611',
+        'success-container': '#0D3B1E',
+        'on-success-container': '#BBF7D0',
+        'error': '#FF5C5C',
+        'on-error': '#2D0002',
+        'error-container': '#4A0B0E',
+        'on-error-container': '#FFDAD7',
+        'surface': '#0D0F12',
+        'surface-dim': '#090B0E',
+        'surface-container-lowest': '#080A0C',
+        'surface-container-low': '#15181E',
+        'surface-container': '#1B1F27',
+        'surface-container-high': '#252A34',
+        'surface-container-highest': '#303642',
+        'on-surface': '#F1F3F7',
+        'on-surface-variant': '#A1A7B5',
+        'outline': '#757B88',
+        'outline-variant': '#2C323E',
+        'inverse-surface': '#F1F3F7',
+        'inverse-on-surface': '#15181E',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'timer': ['"Red Hat Display"', 'sans-serif'],
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'timer-xl': ['96px', { lineHeight: '96px', letterSpacing: '-2px', fontWeight: '800' }],
+        'timer-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'phase-shift': '220ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'phase-shift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'phase-shift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-xl mx-auto px-page-margin py-gutter-lg flex flex-col justify-between gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="flex items-center justify-center pt-gutter-md">
+      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-success-container text-on-success-container border border-success/40">
+        <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+        <span class="font-label text-label-md uppercase" data-design-text-token="label-md">Finalizado</span>
+      </span>
+    </header>
+
+    <!-- Main Completion Summary -->
+    <main class="flex-1 flex flex-col items-center justify-center gap-gutter-xl text-center">
+
+      <div class="w-20 h-20 rounded-full bg-success-container border border-success/40 flex items-center justify-center">
+        <span class="material-symbols-outlined text-success text-[42px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">emoji_events</span>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 class="font-display text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">Entrenamiento completado</h1>
+        <p class="font-title text-title-lg text-on-surface-variant" data-design-text-token="title-lg">HIIT Pierna y Core</p>
+      </div>
+
+      <!-- Session Summary Metrics (Planned vs Active Session Time) -->
+      <section aria-label="Resumen de la sesión" class="w-full grid grid-cols-2 gap-gutter-md text-left">
+        <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Tiempo de sesión</span>
+          <span class="font-mono text-mono-lg text-primary tabular-nums" data-design-text-token="mono-lg">11:10</span>
+          <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Sin contar pausas</span>
+        </div>
+
+        <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Duración planificada</span>
+          <span class="font-mono text-mono-lg text-on-surface tabular-nums" data-design-text-token="mono-lg">11:10</span>
+          <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">4 ejercicios</span>
+        </div>
+      </section>
+
+      <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+        Todas las fases planificadas de la secuencia se completaron en orden.
+      </p>
+
+    </main>
+
+    <!-- Post-Session Actions -->
+    <footer class="flex flex-col gap-gutter-sm pb-gutter-sm">
+      <a href="../ejercicio-activo/EjercicioActivo.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-14 px-gutter-lg rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-transform duration-state-change ease-state-change active:scale-95">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">replay</span>
+        <span data-design-text-token="label-lg">Repetir rutina</span>
+      </a>
+
+      <a href="../mis-rutinas/MisRutinas.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center min-h-[52px] px-gutter-lg rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-highest transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Volver a mis rutinas</span>
+      </a>
+    </footer>
+
+  </div>
+
+
+</body></html>
