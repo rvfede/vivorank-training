@@ -96,7 +96,7 @@ function playTone(context: AudioContext, frequency: number, startAt: number, dur
   oscillator.stop(startAt + duration)
 }
 
-function notesForCue(cue: WorkoutCue): readonly { frequency: number; duration: number }[] {
+function notesForCue(cue: Exclude<WorkoutCue, 'whistle'>): readonly { frequency: number; duration: number }[] {
   switch (cue) {
     case 'work-start': return [{ frequency: 740, duration: 0.13 }]
     case 'work-end': return [{ frequency: 440, duration: 0.16 }]
