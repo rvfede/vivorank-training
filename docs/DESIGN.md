@@ -44,7 +44,7 @@ Texto oscuro sobre botones lima/celeste/turquesa. No confiar en el color como ú
 - Tarjetas y campos oscuros, esquinas redondeadas, botones principales de alto contraste y acciones secundarias discretas.
 - Controles táctiles amplios (objetivo de diseño: 44 × 44 px o equivalente), separación entre acciones destructivas y primarias, estados de foco y etiquetas accesibles.
 - Respetar safe areas y distintas alturas de móvil. No ocultar controles esenciales detrás de contenido, barras del navegador o teclado. En pantallas grandes conservar composición centrada y adaptable.
-- Fotografías de los mockups: únicamente referencias visuales. No son assets aprobados para redistribución. La aplicación debe incluir un placeholder local neutro cuando no haya imagen; ese recurso aún no está en el repositorio y no debe simular una demostración deportiva.
+- Fotografías de los mockups: únicamente referencias visuales. No son assets aprobados para redistribución. La aplicación incluye ilustraciones originales para ejercicios seleccionados y `public/exercise-placeholder.svg` como recurso neutro para los demás; no usar fotos externas como demostraciones.
 
 ## 3. Pantallas y estados
 
@@ -52,10 +52,10 @@ Los identificadores UX coinciden con §8 del análisis funcional. La separación
 
 | ID | Referencia | Adaptación para V1 |
 | --- | --- | --- |
-| UX-01 | [Mis rutinas](stitch_premium_workout_timer_pwa/ux_01_mis_rutinas/code.html) | Encabezado VivoRank Training; lista, inicio, edición, duplicación, eliminación y creación. Primera visita sin rutinas: CTA para crear; acceso visible a biblioteca y preferencias. Las rutinas de ejemplo de la captura no se precargan. |
-| UX-02 | [Editor de rutina](stitch_premium_workout_timer_pwa/ux_02_editor_de_rutina/code.html) | Nombre, duración estimada, orden de ejercicios, configuración por incorporación, quitar y agregar, cancelar y guardar. Advertir cambios sin guardar. |
+| UX-01 | [Mis rutinas](stitch_premium_workout_timer_pwa/ux_01_mis_rutinas/code.html) | Encabezado VivoRank Training; las tarjetas muestran descripción, duración y frecuencia sugerida antes de iniciar; lista, inicio, edición, duplicación, eliminación y creación. Primera visita: muestra la rutina intermitente editorial, el CTA para crear y acceso visible a biblioteca y preferencias. |
+| UX-02 | [Editor de rutina](stitch_premium_workout_timer_pwa/ux_02_editor_de_rutina/code.html) | Nombre, descripción breve, frecuencia sugerida, duración estimada, orden de ejercicios, configuración por incorporación, quitar y agregar, cancelar y guardar. Advertir cambios sin guardar. |
 | UX-03 | [Editor de ejercicio](stitch_premium_workout_timer_pwa/ux_03_editor_de_ejercicio_cat_logo/code.html) | Nombre en idioma activo, imagen opcional, cambiar/quitar y guardar. Crear o editar desde la biblioteca o editor de rutina. Si el usuario renombra un ejercicio inicial, conservar su nombre propio en ambos idiomas. |
-| UX-04 | [Biblioteca](stitch_premium_workout_timer_pwa/ux_04_biblioteca_de_ejercicios/code.html) | Mostrar los 30 ejercicios iniciales junto con los propios, sin pestañas de origen ni filtros obligatorios. Editar, eliminar con validación de referencias, seleccionar en modo incorporación, crear ejercicio. |
+| UX-04 | [Biblioteca](stitch_premium_workout_timer_pwa/ux_04_biblioteca_de_ejercicios/code.html) | Mostrar los 43 ejercicios iniciales junto con los propios, sin pestañas de origen ni filtros obligatorios. Editar, eliminar con validación de referencias, seleccionar en modo incorporación, crear ejercicio. |
 | UX-05 | [Ejercicio activo](stitch_premium_workout_timer_pwa/ux_05_ejercicio_activo/code.html) | Verde lima, reloj grande, progreso, ejercicio/serie actual, imagen opcional, próxima fase, sonido, anterior/pausa/siguiente y cancelar. Sin preparación inicial. |
 | UX-06 | [Descanso entre series](stitch_premium_workout_timer_pwa/ux_06_descanso_entre_series/code.html) | Celeste, etiqueta de descanso, reloj grande, siguiente serie del mismo ejercicio y controles. |
 | UX-07 | [Descanso entre ejercicios](stitch_premium_workout_timer_pwa/ux_07_descanso_entre_ejercicios/code.html) | Turquesa, etiqueta de descanso, reloj grande, identificación del próximo ejercicio, configuración pertinente y controles. |
@@ -68,7 +68,7 @@ Los identificadores UX coinciden con §8 del análisis funcional. La separación
 
 No están todos representados en la captura. Diseñarlos con los mismos componentes, sin ampliar el producto:
 
-- Sin rutinas: explicar cómo crear la primera; no inventar rutinas de ejemplo persistidas.
+- Sin rutinas (por ejemplo, tras eliminar la semilla): explicar cómo crear una; no volver a insertar rutinas editoriales ya procesadas.
 - Biblioteca vacía por eliminación del usuario: permitir agregar sin volver a cargar el catálogo por defecto.
 - Imagen ausente: presentación neutra consistente; no mostrar enlaces rotos ni requerir conexión.
 - Datos inválidos, borrador vacío, intento de eliminación de ejercicio referenciado, confirmación de acciones destructivas, edición sin guardar.

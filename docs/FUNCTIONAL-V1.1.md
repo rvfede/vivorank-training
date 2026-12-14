@@ -35,22 +35,26 @@ Existe un único tipo de usuario: la persona que configura y realiza su propio e
 
 ### 2.1. Rutina
 
-Una rutina es una secuencia ordenada de uno o más ejercicios configurados. Es reutilizable y no cambia por el mero hecho de ejecutarse.
+Una rutina es una secuencia ordenada de uno o más ejercicios configurados. Es reutilizable y no cambia por el mero hecho de ejecutarse. La biblioteca incluye la rutina editorial `Circuito intermitente para bajar grasa`; se guarda una vez por instalación local, conserva las ediciones y no se restaura si el usuario la elimina. Si falta un ejercicio que requiere la semilla, la app no restaura ese ejercicio ni bloquea la apertura.
 
 | Atributo | Regla funcional |
 | --- | --- |
 | Nombre | Obligatorio; no puede quedar vacío. |
+| Descripción | Opcional; breve y disponible en español e inglés para semillas editoriales. |
+| Frecuencia sugerida | Opcional; de 1 a 7 días por semana, con indicación opcional de descanso entre sesiones. Es una referencia general, no una prescripción personalizada. |
 | Ejercicios | Lista ordenada. Se requiere al menos uno para iniciar. |
 | Duración estimada | Derivada automáticamente de las series y descansos. |
 
 ### 2.2. Catálogo de ejercicios y configuración dentro de una rutina
 
-El catálogo local es independiente de las rutinas y permite reutilizar un ejercicio en varias de ellas. Cada ejercicio del catálogo tiene una identidad estable. La biblioteca es única, local y editable; se inicializa con un conjunto básico de 30 ejercicios definidos en `docs/exercises-v1.json`. No hay rutinas precargadas obligatorias ni categorías visibles requeridas.
+El catálogo local es independiente de las rutinas y permite reutilizar un ejercicio en varias de ellas. Cada ejercicio del catálogo tiene una identidad estable. La biblioteca es única, local y editable; la revisión 1.1 contiene 43 ejercicios definidos en `docs/exercises-v1.json`. La rutina editorial inicial es opcional y editable; no hay categorías visibles requeridas.
+
+La rutina intermitente aplica el calentamiento de zona media de 7:00, con 10 segundos de trabajo y pausas de 20 o 30 segundos. Después ejecuta 12 vueltas de cuatro estaciones: tres dinámicas y una de fuerza, cada una con 8 segundos de trabajo y 24 segundos de pausa. El circuito principal dura 25:12 y la rutina completa 32:12. No incorpora estaciones pliométricas.
 
 | Atributo del catálogo | Regla funcional |
 | --- | --- |
 | Nombre | Obligatorio; no puede quedar vacío. Los nombres iniciales tienen versión española e inglesa; los nombres personalizados se conservan literalmente. |
-| Imagen | Opcional tanto para ejercicios iniciales como propios; el usuario puede incorporar, sustituir o quitar una imagen. Si no existe, se muestra un recurso neutro sin simular una demostración. |
+| Imagen | Algunos ejercicios iniciales tienen una ilustración local predeterminada. Una imagen propia la reemplaza; al quitarla vuelve la ilustración predeterminada si existe. Si no hay ninguna, se muestra el recurso neutro. |
 
 Cada incorporación de un ejercicio a una rutina referencia un elemento del catálogo y mantiene su propia configuración:
 
@@ -74,7 +78,7 @@ En VivoRank Training, una serie es un período temporizado de trabajo. No se con
 - La inicialización debe quedar registrada de forma persistente y completarse de manera consistente con la escritura del catálogo. Si falla, informar y permitir reintentar sin duplicados ni pérdida de datos ya guardados. La lista vacía no implica que el catálogo no haya sido inicializado.
 - No volver a insertar los ejercicios eliminados ni restablecer nombres o imágenes personalizados al reabrir o actualizar normalmente la aplicación. Si el usuario borra completamente los datos de la aplicación, se considera un nuevo primer uso.
 - Los ejercicios iniciales muestran el nombre correspondiente al idioma de la interfaz mientras no hayan sido renombrados. Al renombrar uno, el nombre personalizado pasa a ser el único nombre visible en ambos idiomas; no se traduce automáticamente. Editar solo su imagen no modifica sus nombres. El identificador estable se conserva en todos los casos.
-- El manifiesto inicial tiene 30 ejercicios con nombres en español e inglés e imágenes opcionales. No incluye duraciones, series, descansos ni prescripciones. Solo se podrán incorporar imágenes con derechos de uso y distribución adecuados; la V1 es válida con imágenes ausentes y recurso visual neutro.
+- El manifiesto de catálogo 1.1 tiene 43 ejercicios con nombres en español e inglés e imágenes opcionales. La migración 1.0→1.1 añade una sola vez los 13 IDs nuevos y no restaura ejercicios anteriores borrados ni cambia personalizaciones. El catálogo no incluye duraciones, series, descansos ni prescripciones. Solo se podrán incorporar imágenes con derechos de uso y distribución adecuados; la app es válida con imágenes ausentes y recurso visual neutro.
 
 Estas reglas complementarias de precarga forman parte del baseline de V1; su implementación física está definida en el diseño técnico.
 
@@ -108,9 +112,11 @@ Una sesión es una ejecución de una rutina. La aplicación utiliza una instant�
 | RF-20 | Eliminar ejercicios del catálogo previa confirmación, siempre que ninguna rutina los referencie; en caso contrario, informar qué impide la eliminación. |
 | RF-21 | Permitir crear un ejercicio desde el flujo de edición de una rutina sin perder los cambios no guardados. |
 | RF-22 | Permitir reutilizar un ejercicio del catálogo con configuraciones de tiempo y series independientes en cada incorporación. |
-| RF-23 | Inicializar una única vez el catálogo local de 30 ejercicios, utilizando los recursos incluidos en la PWA. |
+| RF-23 | Inicializar el catálogo local de 43 ejercicios en una instalación nueva y aplicar una sola vez cada ampliación editorial versionada, utilizando los recursos incluidos en la PWA. |
 | RF-24 | Permitir editar y eliminar los ejercicios iniciales de la misma forma que los propios; no restaurar automáticamente elementos eliminados o modificados. |
 | RF-25 | Mostrar los nombres iniciales en el idioma seleccionado mientras no hayan sido personalizados y conservar los nombres personalizados literalmente. |
+| RF-26 | Insertar una sola vez cada rutina editorial declarada, validar sus ejercicios y preservar las ediciones o eliminaciones posteriores. |
+| RF-27 | Mostrar descripción, duración calculada y frecuencia semanal sugerida en la tarjeta desde la que se selecciona una rutina; permitir editar y duplicar estos metadatos. |
 
 La biblioteca es personal y local, con un conjunto inicial básico. No incluye catálogo compartido, búsqueda online ni contenido remoto obligatorio.
 
@@ -301,9 +307,9 @@ Una PWA puede sufrir restricciones de audio, temporización y almacenamiento seg
 ## 10. Fuera del alcance del MVP
 
 - Cuentas de usuario, autenticación, backend, sincronización entre dispositivos y colaboración.
-- Catálogos compartidos o colaborativos, bibliotecas remotas, programas deportivos, rutinas predefinidas y contenidos de terceros no autorizados. El catálogo básico precargado y los ejercicios personalizados sí están incluidos.
+- Catálogos compartidos o colaborativos, bibliotecas remotas, programas deportivos, rutinas predefinidas no solicitadas y contenidos de terceros no autorizados. El catálogo básico, la rutina editorial autorizada y los ejercicios personalizados sí están incluidos.
 - Cuenta regresiva de preparación inicial y temas visuales alternativos.
-- Prescripción deportiva, IA para crear entrenamientos o recomendaciones médicas.
+- Prescripción deportiva individualizada, IA para crear entrenamientos o recomendaciones médicas. Las rutinas editoriales solicitadas pueden mostrar una frecuencia general.
 - Contabilización de repeticiones físicas, pesos, calorías, frecuencia cardíaca u otras métricas de rendimiento.
 - Historial persistente de sesiones, estadísticas y gráficos.
 - Repetición automática del circuito completo o estructuras de bloques anidados.
@@ -341,12 +347,13 @@ No se define un roadmap de versiones posteriores. Cualquier ampliación se evalu
 | CA-22 | Recargar o cerrar completamente la aplicación durante una sesión. | Se conservan los datos guardados; no se restaura automáticamente la sesión ni se declara completada. |
 | CA-23 | Duplicar una rutina, modificar sus tiempos y quitar una incorporación. | No se altera la configuración de la original ni se elimina el ejercicio del catálogo. |
 | CA-24 | Crear una rutina e incorporar un ejercicio nuevo desde su editor. | Se conserva la edición en curso y el ejercicio queda disponible para reutilizarse. |
-| CA-25 | Abrir por primera vez la PWA y completar la inicialización. | El catálogo contiene los 30 ejercicios iniciales una sola vez; no se crean rutinas de ejemplo automáticamente. |
-| CA-26 | Reabrir o actualizar después de editar o eliminar ejercicios iniciales. | Se conservan cambios y eliminaciones; no hay duplicados ni reinicialización, incluso si se vació todo el catálogo. |
+| CA-25 | Abrir por primera vez la PWA y completar la inicialización. | El catálogo contiene los 43 ejercicios y aparece la rutina `Circuito intermitente para bajar grasa`, una sola vez, con descripción y frecuencia. Su tarjeta muestra la duración calculada antes de iniciarla. |
+| CA-26 | Reabrir o actualizar después de editar o eliminar ejercicios o rutinas iniciales. | Se conservan cambios y eliminaciones; la migración de ejercicios añade solo los 13 IDs declarados y las semillas de rutina no pisan ni recrean rutinas ya procesadas. |
 | CA-27 | Cambiar idioma con ejercicios iniciales intactos, renombrados y ejercicios propios. | Solo los nombres iniciales no personalizados cambian de idioma; los identificadores y referencias se conservan, incluidos los ejercicios cuya imagen se editó. |
 | CA-28 | Ejecutar offline una rutina con ejercicios iniciales y propios, con y sin imagen. | Se dispone de nombres, recursos locales y sonidos; los ejercicios sin imagen muestran el recurso neutro o presentación equivalente; no se requieren servicios remotos. |
 | CA-29 | Simular error durante inicialización y volver a intentar. | Se informa el fallo, no se declara éxito falso y se recupera una inicialización consistente sin duplicados ni pérdida de datos previos. |
 | CA-30 | Usar la PWA en una instalación limpia sin cuenta ni acceso al producto VivoRank existente. | Se puede crear una rutina y ejecutar el entrenamiento gratuitamente sin autenticación, backend ni dependencias de VivoRank. |
+| CA-31 | Seleccionar una rutina con descripción y frecuencia, duplicarla y editar los metadatos. | La tarjeta muestra duración calculada, descripción y frecuencia; la copia conserva esos datos y las ediciones persisten. |
 
 La tolerancia temporal medible, dispositivos de prueba y pruebas automatizadas del motor se definirán en diseño técnico.
 
@@ -369,7 +376,7 @@ La tolerancia temporal medible, dispositivos de prueba y pruebas automatizadas d
 
 Las siguientes reglas desarrollan las decisiones funcionales confirmadas y forman parte del baseline de implementación de V1. Se mantienen dentro del alcance acordado:
 
-- Catálogo: nombre e imagen compartidos; tiempos y series específicos de cada incorporación; bloqueo de eliminación mientras existan referencias; instantánea de sesión al iniciar. Selección inicial de 30 ejercicios, política de nombres bilingües, inicialización única y persistencia de personalizaciones según la sección 2.2.1. No se exigen imágenes de todos los ejercicios ni clasificaciones visibles.
+- Catálogo: nombre e imagen compartidos; tiempos y series específicos de cada incorporación; bloqueo de eliminación mientras existan referencias; instantánea de sesión al iniciar. Selección inicial de 43 ejercicios, política de nombres bilingües, inicialización única y migraciones editoriales aditivas según la sección 2.2.1. No se exigen imágenes de todos los ejercicios ni clasificaciones visibles.
 - Segundo plano: reconciliación con el tiempo transcurrido, sin reproducir señales atrasadas; no restaurar automáticamente una sesión perdida por cierre completo o recarga.
 - Navegación: avanzar omite el resto de la fase; retroceder reinicia la fase anterior; conservar la pausa al navegar estando pausado; confirmar cancelación.
 - Audio: tick cada segundo durante las series, sin tick en los descansos; controles persistentes de sonido y tick por separado; señales diferenciadas de inicio, fin de serie y fin de rutina.

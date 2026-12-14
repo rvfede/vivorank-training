@@ -6,7 +6,7 @@
 | Documento | Diseño técnico del MVP |
 | Versión | 1.0 |
 | Fecha | 12 de diciembre de 2026 |
-| Estado | Baseline de implementación adoptado para V1 |
+| Estado | Implementación local revisada; verificaciones físicas pendientes en §11.2 |
 | Fuente funcional | [FUNCTIONAL-V1.1.md](FUNCTIONAL-V1.1.md) |
 | Referencia UX/UI | [DESIGN.md](DESIGN.md) y prototipos Stitch |
 
@@ -14,7 +14,7 @@
 
 Este documento define cómo construir la V1 de VivoRank Training según `FUNCTIONAL-V1.1.md`. Las decisiones técnicas y los criterios complementarios indicados aquí se adoptan como baseline de implementación dentro del alcance funcional acordado.
 
-El repositorio contiene documentación y prototipos, pero todavía no una aplicación. Se plantea una PWA nueva, estática, independiente de VivoRank y sin servidor de aplicación, cuentas, API ni sincronización. La persistencia del usuario queda en el navegador; la instalación es opcional.
+El repositorio contiene la PWA estática de V1, independiente de VivoRank y sin servidor de aplicación, cuentas, API ni sincronización. La persistencia del usuario queda en el navegador; la instalación es opcional.
 
 La base funcional sigue siendo la sección 12.1 del análisis. La sección 12.2 reúne criterios complementarios adoptados para implementar V1.
 
@@ -96,6 +96,9 @@ ExerciseRecord
 RoutineRecord
   id: string
   name: string
+  description?: { es: string, en: string }
+  recommendedDaysPerWeek?: integer  // 1..7
+  restDayBetweenSessions?: boolean
   entries: RoutineEntry[]
   createdAt, updatedAt: ISO date
 
@@ -103,6 +106,7 @@ RoutineEntry
   id: string                 // identidad de esta incorporación
   exerciseId: string         // referencia al catálogo
   position: integer
+  instructions?: { es: string, en: string } // indicaciones propias de esta incorporación
   workSeconds: positive integer
   setCount: integer >= 1
   restBetweenSetsSeconds: integer >= 0
@@ -137,18 +141,24 @@ El manifiesto actual está en `docs/exercises-v1.json`. Durante la implementaci�
 Flujo `initializeCatalogIfNeeded`:
 
 1. Abrir transacción `readwrite` sobre `exercises` y `meta`.
-2. Si `meta.catalogSeeded` es verdadero, terminar sin cambiar registros, incluso si el catálogo está vacío.
-3. Si no lo está, insertar los IDs estables del manifiesto que falten, sin sobrescribir entradas existentes.
-4. Escribir `catalogSeeded = true` y la revisión inicial en la misma transacción.
+2. Si `meta.catalogSeeded` no es verdadero, insertar los IDs estables del manifiesto que falten y registrar el marcador con la revisión actual en la misma transacción.
+3. Si ya está sembrado, recorrer solo las migraciones aditivas explícitas desde `catalogSeedRevision`; insertar los IDs declarados que falten, sin restaurar otros IDs borrados ni sobrescribir entradas existentes.
+4. Actualizar la revisión después de cada migración dentro de la misma transacción.
 5. Si falla cualquier escritura, abortar el commit, informar y permitir reintento.
 
-La marca y los 30 ejercicios deben confirmarse juntos. Las operaciones bulk de Dexie deben ejecutarse dentro de una transacción explícita: fuera de ella, `bulkAdd` puede dejar elementos parciales si una escritura falla. ([Dexie: transacciones](https://dexie.org/docs/Transaction/Transaction), [Dexie: `bulkAdd`](https://dexie.org/docs/Table/Table.bulkAdd%28%29))
+La marca y los 43 ejercicios deben confirmarse juntos en una instalación nueva. Las operaciones bulk de Dexie deben ejecutarse dentro de una transacción explícita: fuera de ella, `bulkAdd` puede dejar elementos parciales si una escritura falla. ([Dexie: transacciones](https://dexie.org/docs/Transaction/Transaction), [Dexie: `bulkAdd`](https://dexie.org/docs/Table/Table.bulkAdd%28%29))
 
-La V1 inicializa una sola vez. Publicar una versión nueva de la app no vuelve a agregar ejercicios borrados ni revierte personalizaciones. Una ampliación futura del catálogo requiere una decisión de producto y migración editorial propia.
+La ampliación 1.0→1.1 es una migración editorial explícita: añade los 13 IDs declarados una sola vez y no vuelve a agregar ejercicios anteriores borrados ni revierte personalizaciones. Cualquier ampliación posterior requiere su propia migración aditiva.
+
+### 5.1. Semillas de rutinas editoriales
+
+Las rutinas editoriales se declaran como contenido local. `DexieRoutineSeedRepository` verifica sus referencias a ejercicios e inserta cada rutina y el marcador `meta.routineSeed:<id>` dentro de una transacción. Si ya existe la rutina se conserva; un marcador existente evita restaurar una rutina que el usuario modificó o eliminó. La migración de presentación `meta.routineSeedMetadata:v1:<id>` llena una sola vez únicamente los campos de descripción y frecuencia que falten, preservando el resto de la rutina y respetando cambios posteriores del usuario. Si el usuario borró uno de los ejercicios requeridos, se omite la rutina en esa apertura y no se restaura el ejercicio. Nuevas rutinas usan IDs y marcadores propios. La descripción localizada y la frecuencia orientativa se persisten con la rutina y se copian al duplicar.
+
+La primera rutina contiene 14 estaciones de calentamiento: 10 s de trabajo, 11 descansos de 20 s y 2 de 30 s, para 7:00 exactos. El circuito principal contiene 12 vueltas de tres estaciones dinámicas y una de fuerza; son 48 estaciones de 8 s de trabajo y 24 s de pausa, salvo que se omite la pausa final. Duración: 25:12 de circuito y 32:12 total.
 
 ## 6. Rutinas y edición
 
-- El listado muestra nombre, cantidad de entradas y duración calculada.
+- El listado muestra nombre, descripción, duración calculada y frecuencia orientativa antes de iniciar la rutina.
 - El editor usa una copia en memoria; cambios no afectan la rutina guardada hasta Guardar.
 - Cancelar descarta el borrador y advierte si hubo cambios.
 - Guardar valida nombre y entradas. Se pueden guardar rutinas vacías como borradores, pero nunca iniciarlas.
@@ -204,6 +214,22 @@ El tiempo activo de sesión excluye pausas voluntarias. Tiempo oculto no pausado
 
 La instantánea de sesión conserva parámetros, nombres e imágenes. Las imágenes se leen a memoria al iniciar para que cambios posteriores del catálogo no alteren esa sesión.
 
+### 7.3. Defaults concretos de ejecución
+
+| Decisión | Implementación | Justificación |
+| --- | --- | --- |
+| Alcance de una sesión activa | Un proveedor en memoria por instancia React conserva una única sesión; una recarga o cierre la descarta. | Evita concurrencia dentro de la interfaz sin crear restauración o historial persistente. |
+| Inicio e instantánea | Cargar y validar rutina, catálogo y blobs de imágenes del usuario antes de crear la sesión; copiar bytes de imagen a memoria. Un fallo de lectura/validación deja la sesión sin iniciar. Si no hay imagen propia, la vista usa la ilustración local del ejercicio si existe o el placeholder neutro. | La sesión queda estable frente a cambios guardados posteriores y no afirma que el entrenamiento empezó si no se obtuvo su presentación. |
+| Repetir | Crear una sesión nueva con ID y reloj nuevos a partir del snapshot terminado, conservando nombres resueltos, parámetros e imágenes originales. | Aplica la decisión de V1 y no relee una rutina que pudo cambiar desde el inicio. |
+| Deadline y deriva | `performance.now()` ancla cada deadline; `setTimeout` despierta para el siguiente segundo visible o vencimiento. El callback recalcula desde el deadline y el siguiente deadline automático se deriva del anterior. | Los retrasos de callback no se suman entre fases y no se decrementa un contador por intervalo. |
+| Callback tardío y señales | Una transición visual retrasada se reconcilia desde los deadlines. Se emite como máximo el tick vigente al despertar; no se reproducen ticks atrasados. Las señales de fases vencidas se omiten si ya quedaron fuera de la ventana de transición de 80 ms. | Evita ráfagas y señales que describen una fase pasada. La ventana solo limita audio; la fase se reconcilia igual. |
+| Fases transcurridas oculta | Registrar visita `elapsed`, separada de `completed` y `skipped`. El resumen muestra ese trabajo como no verificado. | El temporizador puede avanzar por reloj de pared, pero no puede verificar actividad física. |
+| Ajuste del reloj de pared | Calcular el delta oculto con `Date.now()`, limitar deltas negativos a cero y consumir deltas positivos completos. Un salto del reloj hacia adelante puede adelantar la sesión y uno hacia atrás puede subestimar el tiempo. | La PWA no tiene una referencia duradera o confiable de suspensión; esta limitación está documentada y no se oculta con una garantía falsa. |
+| Audio | Generar tonos sine locales con Web Audio tras `activate()` desde el gesto de iniciar/repetir. El reproductor serializa notas breves; el controlador prioriza transiciones sobre ticks. La preferencia maestra y la de tick se consultan por separado. | Conserva señales diferenciadas sin descargas ni superposición abrupta. Una API ausente, suspendida o rechazada no bloquea la sesión visual. |
+| Wake Lock | Solicitar `screen` cuando la sesión corre, la página está visible y `keepAwake` está activado; liberar en pausa, ocultamiento o fin y solicitar otra vez al volver visible. | Sigue la preferencia sin asumir que el navegador concederá o mantendrá el bloqueo. |
+
+Las pruebas con reloj falso verifican deadlines deterministas durante 60 minutos; su error medido es 0 ms en el scheduler simulado. Ese resultado comprueba que la lógica no acumula deriva bajo ese reloj controlado; no mide retrasos de navegadores ni dispositivos físicos.
+
 ## 8. Audio y pantalla despierta
 
 ### Audio
@@ -225,7 +251,7 @@ Si `keepAwake` está activado, solicitar `navigator.wakeLock.request("screen")` 
 
 - La publicación sobre HTTPS y la selección de hosting/dominio quedan fuera de esta implementación local; `training.vivorank.com` no se configura ni es una dependencia.
 - Manifest con nombre `VivoRank Training`, nombre corto, `start_url`, `scope`, `display: standalone`, colores y recursos locales de icono 192/512 px. El icono/lockup final está pendiente y no bloquea el diseño técnico. ([MDN: manifest web](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest), [MDN: instalación de PWA](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable))
-- Service worker Workbox precachea HTML, JS, CSS, fuentes locales, iconos, manifest, JSON seed, sonidos y placeholder neutro.
+- Workbox precachea los recursos estáticos incluidos: HTML, JavaScript, CSS, iconos, manifest, JSON seed, las ilustraciones locales de ejercicios seleccionados y el placeholder neutro. Los patrones admiten fuentes y archivos de audio locales si se incorporan; en la build revisada no hay archivos de audio porque Web Audio genera los tonos desde JavaScript.
 - Datos e imágenes del usuario viven en IndexedDB, no en Cache Storage.
 - Ninguna función central requiere red después de la preparación inicial. No usar fuentes/imágenes externas, fotos de Stitch ni traducción remota.
 - Mostrar “Disponible sin conexión” cuando precache terminó. Si falla, la app puede seguir online, pero informa que offline no está listo.
@@ -260,7 +286,7 @@ No anunciar cada cambio del reloj mediante `aria-live`; sería ruido para lector
 
 ## 11. Validación y criterios de aceptación
 
-No se ejecutaron pruebas: este archivo es un diseño. La implementación deberá incluir pruebas de dominio, almacenamiento, flujos, PWA offline y revisión física.
+La revisión local del 12 de diciembre de 2026 ejecutó las pruebas automatizadas indicadas en §11.1. Los criterios físicos y de instalación de navegador que no se pudieron observar se mantienen pendientes; los resultados automatizados no los sustituyen.
 
 | ID | Verificación | Criterio V1 |
 | --- | --- | --- |
@@ -270,7 +296,7 @@ No se ejecutaron pruebas: este archivo es un diseño. La implementación deberá
 | TD-04 | Pausa | El restante no cambia durante la pausa; no hay tick ni transición. Navegar en pausa no reanuda. |
 | TD-05 | Segundo plano | En hardware, volver tras varias fases a la fase correcta, sin sonidos atrasados. Pausa voluntaria conserva restante. No se promete audio continuo. |
 | TD-06 | Cierre/recarga | Sesión no se restaura; rutinas, catálogo, preferencias e imágenes guardadas permanecen. |
-| TD-07 | Semilla | Primer uso inserta exactamente 30 IDs. Reaperturas, actualizaciones, catálogo vacío, personalizaciones y reintento tras fallo no duplican, restauran ni pierden datos. |
+| TD-07 | Semilla | Primer uso inserta exactamente 43 IDs. La migración 1.0→1.1 añade solo los 13 IDs declarados; reaperturas, catálogo vacío, personalizaciones y reintentos no duplican, restauran IDs anteriores ni pierden datos. |
 | TD-08 | Almacenamiento | Guardados válidos sobreviven al cierre normal. Simular quota/error; no mostrar éxito falso y conservar borrador si sigue abierto. |
 | TD-09 | Referencias | Ejercicio referenciado no se elimina; tras quitar referencias sí. Cambios del catálogo no alteran una sesión iniciada. |
 | TD-10 | Offline | Tras preparar online, abrir y listar/editar/iniciar sin conexión en Android/iOS; no faltan recursos locales esenciales. |
@@ -279,12 +305,47 @@ No se ejecutaron pruebas: este archivo es un diseño. La implementación deberá
 | TD-13 | Audio/Wake Lock | El gesto de inicio habilita audio cuando se permite. Falta de soporte no detiene fases. Wake Lock se libera al cerrar sesión y se vuelve a solicitar al recuperar visibilidad. |
 | TD-14 | Accesibilidad | Contraste WCAG AA medido, teclado, revisión VoiceOver/TalkBack y objetivos primarios 44 × 44 CSS px en español/inglés. |
 
-### 11.1. Dispositivos mínimos
+### 11.1. Resultados automatizados y alcance verificado
+
+Los scripts disponibles en `package.json` se ejecutaron sin cambiar sus definiciones:
+
+| Comando | Resultado observado |
+| --- | --- |
+| `npm test` | 9 archivos, 61 pruebas aprobadas. Incluye dominio, reloj/audio, repositorios simulados en memoria y flujos UI con React Testing Library. |
+| `npm run build` | `tsc -b` y Vite correctos. Workbox generó `dist/sw.js` y un precache de 10 recursos estáticos, 487.94 KiB. |
+| `npm run lint` | ESLint correcto para `src`. |
+| `npm run check:offline` | Correcto con Edge 158.0.4370.61, Playwright, preview local y viewport emulado de 390 × 844 CSS px. Se usó `VIVORANK_TEST_BROWSER_PATH` porque Chromium administrado por Playwright no está instalado en el entorno. |
+
+El chequeo del navegador verificó una primera biblioteca sin rutinas precargadas, registro y control del service worker, navegación offline a la biblioteca, la lista y edición de una rutina, inicio y pausa/reanudación sin red, persistencia de una imagen de usuario en IndexedDB tras recargar y disponibilidad de esa imagen offline. Al recargar una sesión activa, la sesión no se restauró y la rutina guardada siguió disponible. El manifest servido offline declaró `name`, `start_url`, `scope`, `display: standalone` e iconos PNG de 192 y 512 px. No hubo solicitudes externas ni fallos de recursos durante la parte offline. Estos pasos corrieron en un contexto temporal de Playwright; no tocaron datos de un perfil personal.
+
+La auditoría automática de UI comprobó el enlace de salto, orden inicial y uso del teclado, indicador de foco, foco al cambiar de ruta, nombres accesibles, ausencia de desbordamiento horizontal a 390 px, controles visibles de al menos 44 × 44 CSS px y respeto a `prefers-reduced-motion`. Los pares de texto medidos fueron 17.27:1 (texto principal), 8.10:1 (texto secundario sobre fondo), 14.82:1 (enlace de salto) y 12.96:1 (estado offline); el borde del selector obtuvo 3.67:1. Cumplen los umbrales aplicados de 4.5:1 para texto y 3:1 para el borde. Esta muestra no equivale a una auditoría exhaustiva de cada pantalla ni a una revisión con lector de pantalla.
+
+Las pruebas de dominio verifican el cálculo de 670 s/11:10, fases, pausas, navegación y un scheduler simulado por 60 minutos con 0 ms de diferencia bajo ese reloj. Las pruebas de repositorio simulan transacciones y `QuotaExceededError`; la UI conserva el formulario, informa el error de imagen y permite reintentar. El flujo Playwright ejercita IndexedDB nativo del navegador para una imagen y una rutina, pero la inyección de errores de cuota y rollback sigue cubierta por el repositorio simulado, no por una cuota real agotada.
+
+| Criterios técnicos | Estado de esta revisión |
+| --- | --- |
+| TD-01, TD-02, TD-04 | Aprobados en pruebas automatizadas de dominio y sesión. |
+| TD-03 | Aprobado solo bajo reloj falso durante 60 minutos; no mide la latencia de navegadores o hardware. |
+| TD-05 | Pendiente: regreso de segundo plano y pausa en teléfonos reales. |
+| TD-06 | Verificado en Edge para imagen/rutina tras recarga y descarte de sesión activa; las pruebas de repositorio complementan la persistencia. |
+| TD-07, TD-09 | Las pruebas previas en memoria cubren el seed de 30, rollback/reintento, preservación de edición, bloqueo de referencia y borrado tras quitarla. La ampliación 1.0→1.1 y la rutina editorial añadida después no se verificaron en esta revisión. |
+| TD-08 | Error de cuota simulado para imagen y mensaje/reintento de UI aprobados. No se agotó la cuota real del navegador ni se inyectó el error para todas las tablas. |
+| TD-10 | Flujo offline de listar, editar e iniciar rutina con imagen aprobado en Edge de escritorio emulando viewport móvil; no sustituye Android/iOS. |
+| TD-11 | Manifest, iconos, precache y resguardo de actualizaciones comprobados por build/pruebas. Instalación y actualización en navegador instalado quedan pendientes. |
+| TD-12 | Elección manual de inglés conservada tras recarga y offline; nombres seed/locales comprobados. La detección automática no se ejercitó en dispositivos. |
+| TD-13 | Audio local cubierto con contexto falso. Reproducción nativa y ciclo de Wake Lock requieren hardware y siguen pendientes. |
+| TD-14 | Aprobada la muestra automatizada de teclado, contraste y objetivos táctiles; VoiceOver, TalkBack y cobertura visual completa pendientes. |
+
+La cobertura funcional automatizada incluye el cálculo/secuencia (CA-02…CA-05), pausa y navegación/audio simulado (CA-06…CA-08), resumen y repetición (CA-14, CA-19, CA-21), inicialización y conservación del catálogo (CA-25…CA-29), borrador de ejercicio, referencias y localización (CA-18, CA-20, CA-24), más el recorrido offline de imagen y rutina sin cuenta (CA-10, CA-22, CA-28, CA-30). CA-01, CA-09, CA-11, CA-12, CA-15…CA-17 y CA-23 quedan parcialmente cubiertos por pruebas de capa y no por un único recorrido integral. CA-13 y la parte física de CA-21 siguen pendientes en dispositivos reales; la reproducción de audio para CA-28 tampoco se confirmó físicamente. La falta de verificación física o de instalación se registra como pendiente, no como aprobado.
+
+### 11.2. Dispositivos mínimos
 
 - Un teléfono Android físico con Chrome estable al probar, en pestaña y PWA instalada.
 - Un iPhone físico con Safari/iOS estable al probar, en Safari y añadido a inicio.
 - En ambos: primera carga online, luego modo avión, edición, imagen, audio, pausa/reanudación, bloqueo, cambio de app, regreso y actualización.
 - Playwright puede emular viewport, toque, locale y timezone; APIs de audio, instalación, almacenamiento y suspensión también deben verificarse en dispositivos físicos. ([Playwright: emulación](https://playwright.dev/docs/emulation))
+
+En esta revisión no hubo teléfonos accesibles desde el entorno: `adb` no está disponible y no existe un camino de Safari/iOS en esta estación Windows. No se dispone de modelos, versiones de sistema/navegador ni modos pestaña/instalado para registrar. Por lo tanto, Android y iOS quedan pendientes para offline, instalación, audio, pausa, bloqueo/retorno y actualización; no se simularon esos resultados como hardware.
 
 ## 12. Riesgos y decisiones adoptadas para V1
 
@@ -298,7 +359,7 @@ No se ejecutaron pruebas: este archivo es un diseño. La implementación deberá
 | Hosting/dominio | PWA estática HTTPS, origen dedicado | Fuera de alcance de la implementación local; no bloquea V1 |
 | Icono/lockup | Símbolo temporal de timer hasta disponer del arte final | Pendiente visual; no bloquea arquitectura |
 | Backups | IndexedDB local; sin export/import en V1 | Conforme al alcance; advertir posible pérdida |
-| Imágenes seed | Ninguna; placeholder neutro local | No extraer fotos de mockups |
+| Imágenes seed | Ilustraciones originales locales para `seed-crunch`, `seed-back-extension` y `seed-hip-mobility`; placeholder neutro para el resto | No extraer fotos de mockups; las imágenes propias del usuario reemplazan las ilustraciones disponibles |
 
 El principal riesgo técnico es que segundo plano, audio, almacenamiento e instalación dependen del navegador, sistema y contexto. Una PWA no garantiza ejecución continua como proceso nativo. El diseño limita la promesa a mejor esfuerzo y define cómo validarlo.
 

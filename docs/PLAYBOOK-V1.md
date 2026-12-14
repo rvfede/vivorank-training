@@ -35,19 +35,20 @@ Hosting, dominio e icono/lockup no bloquean la implementación local. No configu
 ## Alcance de implementación
 
 - Crear y mantener rutinas manuales con entradas ordenadas y configuraciones independientes.
-- Catálogo local inicial de 30 ejercicios, editable, reutilizable y sin reinicializar eliminaciones o personalizaciones.
+- Catálogo local de 43 ejercicios en la revisión 1.1, editable, reutilizable y ampliado mediante migraciones aditivas que preservan eliminaciones y personalizaciones.
+- Rutinas editoriales autorizadas explícitamente por el usuario, insertadas una sola vez y sin restaurar eliminaciones posteriores.
 - Sesiones temporizadas de una sola pasada con trabajo, descansos, pausa, reanudación, navegación, cancelación y resumen.
 - Preferencias y nombres de interfaz en español e inglés.
 - PWA instalable donde el navegador lo permita, con recursos locales disponibles offline después de la preparación inicial.
 - Adaptar la dirección visual Stitch a VivoRank Training, respetando que las capturas son referencia.
 
-Fuera de alcance: backend, cuentas, sincronización, colaboración, importación/exportación, historial persistente, rutinas de ejemplo, planes deportivos, IA, monetización, comunidad y garantía de continuidad en segundo plano.
+Fuera de alcance: backend, cuentas, sincronización, colaboración, importación/exportación, historial persistente, rutinas de ejemplo no solicitadas, planes deportivos, IA, monetización, comunidad y garantía de continuidad en segundo plano.
 
 ## Reglas compartidas para todas las etapas
 
 - Antes de actuar, leer `AGENTS.md`, `.codex/repo-instructions.md`, `CLAUDE.md` y cualquier instrucción equivalente vigente. Si una regla del repo contradice una instrucción de este Playbook, seguir la fuente que el repo declare como prevalente y documentar el conflicto.
 - Usar `FUNCTIONAL-V1.1.md` como fuente de comportamiento y `TECHNICAL-DESIGN.md` como baseline de implementación adoptado.
-- No ampliar el alcance. No crear backend, login, analítica, sincronización, historial, export/import, rutinas predefinidas o servicios remotos obligatorios.
+- No ampliar el alcance. No crear backend, login, analítica, sincronización, historial, export/import, rutinas predefinidas no solicitadas o servicios remotos obligatorios.
 - No usar ni redistribuir fotografías de los mockups, ni fuentes, audio o imágenes remotas. Mantener todos los recursos críticos locales. Un placeholder de ejercicio debe ser neutro y no ilustrar técnica deportiva.
 - No desplegar, publicar, cambiar DNS ni modificar servicios VivoRank. No ejecutar el orquestador dentro de una etapa.
 - Resolver las decisiones técnicas y complementarias dentro del alcance autorizado. Adoptar defaults razonados cuando sean reversibles o estén respaldados por la documentación, y registrar la decisión y su justificación. Consultar al usuario solo ante una decisión material que no pueda resolverse con el contexto disponible.
@@ -64,7 +65,7 @@ Existe una SPA compilable con rutas base, tema oscuro, marca de texto y estructu
 ### Prompt etapa 1
 
 ```text
-Restricciones canónicas: primero lee las instrucciones del repo (`AGENTS.md`, `.codex/repo-instructions.md`, `CLAUDE.md` o equivalentes). La fuente funcional es `docs/FUNCTIONAL-V1.1.md`; no amplíes el alcance. No crees backend, auth, analytics, sync, historial, import/export, rutinas precargadas ni dependencias remotas. No despliegues, publiques, cambies DNS ni ejecutes el orquestador.
+Restricciones canónicas: primero lee las instrucciones del repo (`AGENTS.md`, `.codex/repo-instructions.md`, `CLAUDE.md` o equivalentes). La fuente funcional es `docs/FUNCTIONAL-V1.1.md`; no amplíes el alcance más allá de rutinas editoriales que el usuario solicite. No crees backend, auth, analytics, sync, historial, import/export ni dependencias remotas. No despliegues, publiques, cambies DNS ni ejecutes el orquestador.
 
 Lee `docs/FUNCTIONAL-V1.1.md`, `docs/DESIGN.md` y `docs/TECHNICAL-DESIGN.md`. Establece una aplicación nueva en la raíz del repo usando el stack adoptado: React, TypeScript, Vite, React Router, Dexie, `vite-plugin-pwa`/Workbox y npm. Usa versiones estables compatibles y guarda el lockfile. No copies las páginas HTML gigantes de Stitch como código de producción ni sus fotos/fuentes remotas.
 
@@ -84,7 +85,7 @@ Los cálculos y transiciones cubren el ejemplo de 11:10, descansos cero, series 
 ### Prompt etapa 2
 
 ```text
-Restricciones canónicas: lee primero las instrucciones del repo. `docs/FUNCTIONAL-V1.1.md` es la fuente funcional; sigue el alcance de `docs/PLAYBOOK-V1.md` y el baseline de `docs/TECHNICAL-DESIGN.md`. No amplíes el producto ni agregues backend, auth, sync, historial, export/import o rutinas precargadas. No despliegues ni ejecutes el orquestador.
+Restricciones canónicas: lee primero las instrucciones del repo. `docs/FUNCTIONAL-V1.1.md` es la fuente funcional; sigue el alcance de `docs/PLAYBOOK-V1.md` y el baseline de `docs/TECHNICAL-DESIGN.md`. No amplíes el producto ni agregues backend, auth, sync, historial o export/import; agrega solo rutinas editoriales solicitadas por el usuario. No despliegues ni ejecutes el orquestador.
 
 Resuelve los detalles técnicos dentro del alcance con defaults documentados o reversibles y registra las decisiones y su justificación. Consulta al usuario solo ante una decisión material que no pueda resolverse con el contexto disponible.
 
@@ -101,7 +102,7 @@ Crear el esquema local IndexedDB, las migraciones iniciales, la inicialización 
 
 #### Criterio de cierre
 
-La base tiene stores para ejercicios, rutinas, imágenes, preferencias y metadatos; los 30 IDs se insertan una vez y el marcador sobrevive a catálogo vacío. Un fallo de siembra revierte el lote y permite reintentar.
+La base tiene stores para ejercicios, rutinas, imágenes, preferencias y metadatos; los 43 IDs se insertan en una instalación nueva y las ampliaciones posteriores usan migraciones aditivas. El marcador sobrevive a catálogo vacío. Un fallo de siembra revierte el lote y permite reintentar.
 
 ### Prompt etapa 3
 
@@ -112,7 +113,7 @@ Usa los defaults documentados para resolver detalles de implementación y regist
 
 Implementa IndexedDB mediante el adaptador elegido, migraciones aditivas, repositorios de rutinas/ejercicios/imágenes/preferencias/meta y un límite de dependencias desde los casos de uso. Importa `docs/exercises-v1.json` como recurso local de la aplicación. El seed usa los IDs estables, inserta solo ausentes y guarda marcador/revisión en la misma transacción; si el marcador ya existe, no reinserta ni restaura nada aunque el catálogo esté vacío.
 
-Haz las escrituras de los 30 ejercicios y el marcador atómicas. Preserva nombres/imágenes personalizadas en futuras aperturas y versiones. Eliminar un ejercicio consulta referencias dentro de una transacción; solo elimina si no está referenciado. Guardar/reemplazar imagen y referencia debe ser consistente. Acepta JPEG, PNG y WebP, rechaza SVG y limita cada archivo a 10 MiB; trata `QuotaExceededError` sin informar éxito falso. Usa un placeholder local neutro nuevo si falta imagen; no extraigas imágenes de mockups.
+Haz las escrituras de los 43 ejercicios y el marcador atómicas. Preserva nombres/imágenes personalizadas en futuras aperturas y versiones. Las ampliaciones del catálogo deben declarar una migración aditiva con los IDs nuevos y no restaurar ejercicios previamente eliminados. Eliminar un ejercicio consulta referencias dentro de una transacción; solo elimina si no está referenciado. Guardar/reemplazar imagen y referencia debe ser consistente. Acepta JPEG, PNG y WebP, rechaza SVG y limita cada archivo a 10 MiB; trata `QuotaExceededError` sin informar éxito falso. Usa un placeholder local neutro nuevo si falta imagen; no extraigas imágenes de mockups.
 
 Agrega pruebas de repositorio/siembra: primera inicialización, repetición, catálogo vaciado tras inicializar, registros ya existentes, fallo a mitad del seed, actualización y preservación de datos. Ejecuta las validaciones disponibles, conserva datos ante errores y entrega el esquema y resultados.
 ```
@@ -128,7 +129,7 @@ Se crean, editan, duplican y eliminan rutinas; se mantiene la edición sin guard
 ### Prompt etapa 4
 
 ```text
-Restricciones canónicas: lee primero las instrucciones del repo. `docs/FUNCTIONAL-V1.1.md` prevalece sobre Stitch; sigue el alcance de `docs/PLAYBOOK-V1.md` y las decisiones adoptadas en `docs/TECHNICAL-DESIGN.md`. No amplíes alcance ni añadas backend, auth, sync, historial, import/export o rutinas precargadas. No despliegues ni ejecutes el orquestador.
+Restricciones canónicas: lee primero las instrucciones del repo. `docs/FUNCTIONAL-V1.1.md` prevalece sobre Stitch; sigue el alcance de `docs/PLAYBOOK-V1.md` y las decisiones adoptadas en `docs/TECHNICAL-DESIGN.md`. No amplíes alcance ni añadas backend, auth, sync, historial o import/export; agrega solo rutinas editoriales solicitadas por el usuario. No despliegues ni ejecutes el orquestador.
 
 Resuelve detalles reversibles con los defaults documentados y registra las decisiones; consulta al usuario solo ante una elección material sin respuesta en las fuentes.
 
@@ -198,7 +199,7 @@ Los criterios automatizables de V1 pasan; las verificaciones pendientes de hardw
 ### Prompt etapa 7
 
 ```text
-Restricciones canónicas: primero lee instrucciones locales. `FUNCTIONAL-V1.1.md` es la fuente funcional; no amplíes el MVP. No añadas backend, auth, sync, historial, import/export, analítica, rutinas precargadas ni infraestructura VivoRank existente. No despliegues, publiques, configures DNS ni ejecutes el orquestador.
+Restricciones canónicas: primero lee instrucciones locales. `FUNCTIONAL-V1.1.md` es la fuente funcional; no amplíes el MVP. No añadas backend, auth, sync, historial, import/export, analítica ni infraestructura VivoRank existente; limita las rutinas editoriales a las solicitadas por el usuario. No despliegues, publiques, configures DNS ni ejecutes el orquestador.
 
 Lee criterios CA-01…CA-30 de `docs/FUNCTIONAL-V1.1.md` y TD-01…TD-14 de `docs/TECHNICAL-DESIGN.md`. Corre los comandos de test/build/lint realmente definidos en el `package.json`; no supongas scripts. Completa las pruebas automatizadas de dominio, repositorio, UI, PWA y accesibilidad. Corrige fallas dentro del alcance acordado, sin borrar datos guardados. Mantén los defaults documentados y registra la justificación de decisiones nuevas que sigan dentro del alcance.
 

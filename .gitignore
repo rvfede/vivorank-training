@@ -1,2 +1,8 @@
 # Codex Playbook run artifacts (kept locally for audit, excluded from Git).
 .tmp/codex-plan-orchestrator/
+
+# Node and Vite output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo

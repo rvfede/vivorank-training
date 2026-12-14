@@ -1,8 +1,43 @@
 {
-  "catalogVersion": "1.0",
+  "catalogVersion": "1.2",
   "languages": [
     "es",
     "en"
+  ],
+  "migrations": [
+    {
+      "fromRevision": "1.0",
+      "toRevision": "1.1",
+      "exerciseIds": [
+        "seed-jump-clap",
+        "seed-barbell-snatch",
+        "seed-dumbbell-vitalization",
+        "seed-bench-press",
+        "seed-swiss-ball-push-up",
+        "seed-swiss-ball-upright-row",
+        "seed-cable-row",
+        "seed-inverted-row",
+        "seed-deadlift",
+        "seed-lateral-step-up",
+        "seed-single-leg-leg-press",
+        "seed-back-extension",
+        "seed-agility-ladder"
+      ]
+    },
+    {
+      "fromRevision": "1.1",
+      "toRevision": "1.2",
+      "exerciseIds": [
+        "seed-inverted-plank",
+        "seed-horse-stance",
+        "seed-isometric-bottom-push-up",
+        "seed-pinch-grip",
+        "seed-elevated-heel-glute-bridge",
+        "seed-dead-hang",
+        "seed-single-leg-calf-raise",
+        "seed-isometric-biceps-curl"
+      ]
+    }
   ],
   "exercises": [
     {
@@ -273,6 +308,195 @@
         "en": "Hip flexor stretch"
       },
       "editorialGroup": "mobility",
+      "image": null
+    },
+    {
+      "id": "seed-jump-clap",
+      "name": {
+        "es": "Salto y aplauso",
+        "en": "Jump and clap"
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null
+    },
+    {
+      "id": "seed-barbell-snatch",
+      "name": {
+        "es": "Arranque con barra",
+        "en": "Barbell snatch"
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null
+    },
+    {
+      "id": "seed-dumbbell-vitalization",
+      "name": {
+        "es": "Vitalización con mancuerna",
+        "en": "Dumbbell vitalization"
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null
+    },
+    {
+      "id": "seed-bench-press",
+      "name": {
+        "es": "Press de banca",
+        "en": "Bench press"
+      },
+      "editorialGroup": "upper-body",
+      "image": null
+    },
+    {
+      "id": "seed-swiss-ball-push-up",
+      "name": {
+        "es": "Flexiones con apoyo en pelota suiza",
+        "en": "Swiss-ball push-ups"
+      },
+      "editorialGroup": "upper-body",
+      "image": null
+    },
+    {
+      "id": "seed-swiss-ball-upright-row",
+      "name": {
+        "es": "Remo erguido con pelota suiza",
+        "en": "Swiss-ball upright row"
+      },
+      "editorialGroup": "upper-body",
+      "image": null
+    },
+    {
+      "id": "seed-cable-row",
+      "name": {
+        "es": "Remo en polea",
+        "en": "Cable row"
+      },
+      "editorialGroup": "upper-body",
+      "image": null
+    },
+    {
+      "id": "seed-inverted-row",
+      "name": {
+        "es": "Remo invertido",
+        "en": "Inverted row"
+      },
+      "editorialGroup": "upper-body",
+      "image": null
+    },
+    {
+      "id": "seed-deadlift",
+      "name": {
+        "es": "Peso muerto",
+        "en": "Deadlift"
+      },
+      "editorialGroup": "lower-body",
+      "image": null
+    },
+    {
+      "id": "seed-lateral-step-up",
+      "name": {
+        "es": "Subida lateral al banco",
+        "en": "Lateral bench step-up"
+      },
+      "editorialGroup": "lower-body",
+      "image": null
+    },
+    {
+      "id": "seed-single-leg-leg-press",
+      "name": {
+        "es": "Prensa a una pierna",
+        "en": "Single-leg leg press"
+      },
+      "editorialGroup": "lower-body",
+      "image": null
+    },
+    {
+      "id": "seed-back-extension",
+      "name": {
+        "es": "Extensiones lumbares",
+        "en": "Back extensions"
+      },
+      "editorialGroup": "core",
+      "image": null
+    },
+    {
+      "id": "seed-agility-ladder",
+      "name": {
+        "es": "Pasos en escalera de coordinación",
+        "en": "Agility ladder footwork"
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null
+    },
+    {
+      "id": "seed-inverted-plank",
+      "name": {
+        "es": "Plancha invertida",
+        "en": "Reverse plank"
+      },
+      "editorialGroup": "core",
+      "image": null
+    },
+    {
+      "id": "seed-horse-stance",
+      "name": {
+        "es": "Postura del caballo",
+        "en": "Horse stance"
+      },
+      "editorialGroup": "lower-body",
+      "image": null
+    },
+    {
+      "id": "seed-isometric-bottom-push-up",
+      "name": {
+        "es": "Flexión isométrica abajo",
+        "en": "Bottom-position push-up hold"
+      },
+      "editorialGroup": "upper-body",
+      "image": null
+    },
+    {
+      "id": "seed-pinch-grip",
+      "name": {
+        "es": "Agarre en pinza",
+        "en": "Pinch grip"
+      },
+      "editorialGroup": "upper-body",
+      "image": null
+    },
+    {
+      "id": "seed-elevated-heel-glute-bridge",
+      "name": {
+        "es": "Puente de glúteos con talones elevados",
+        "en": "Elevated-heel glute bridge"
+      },
+      "editorialGroup": "lower-body",
+      "image": null
+    },
+    {
+      "id": "seed-dead-hang",
+      "name": {
+        "es": "Suspensión pasiva en barra",
+        "en": "Passive bar hang"
+      },
+      "editorialGroup": "upper-body",
+      "image": null
+    },
+    {
+      "id": "seed-single-leg-calf-raise",
+      "name": {
+        "es": "Elevación unilateral de talón",
+        "en": "Single-leg calf raise"
+      },
+      "editorialGroup": "lower-body",
+      "image": null
+    },
+    {
+      "id": "seed-isometric-biceps-curl",
+      "name": {
+        "es": "Curl isométrico de bíceps",
+        "en": "Isometric biceps curl"
+      },
+      "editorialGroup": "upper-body",
       "image": null
     }
   ]

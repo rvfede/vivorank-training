@@ -1,17 +1,17 @@
 # Catálogo inicial — V1
 
-`exercises-v1.json` contiene los 30 ejercicios adoptados para la precarga inicial de VivoRank Training V1. Es un manifiesto de contenido, no una definición del esquema físico de almacenamiento ni un contrato público de API.
+`exercises-v1.json` contiene los 43 ejercicios de la revisión de catálogo 1.1 de VivoRank Training. La revisión incluye una migración aditiva desde 1.0. Es un manifiesto de contenido, no una definición del esquema físico de almacenamiento ni un contrato público de API.
 
 - `id`: identidad inicial estable, no derivar del nombre traducido.
 - `name.es`, `name.en`: nombres iniciales para ambos idiomas.
-- `editorialGroup`: agrupación editorial para revisar los 30 registros; no exige categorías, filtros ni campos persistentes en el producto.
+- `editorialGroup`: agrupación editorial para revisar los 43 registros; no exige categorías, filtros ni campos persistentes en el producto.
 - `image`: referencia opcional a un recurso local autorizado. Todos los valores son `null` en este paquete. No hay imágenes demostrativas aportadas ni licencias verificadas.
 
-No hay series, tiempos, descansos, instrucciones deportivas ni rutinas predefinidas. No interpretar este catálogo como una recomendación de ejercicios para un usuario particular.
+El manifiesto del catálogo no incluye series, tiempos, descansos ni instrucciones deportivas. La rutina editorial se mantiene por separado en `src/content/routine-seeds.ts`; no interpretar el catálogo como una recomendación para un usuario particular.
 
 ## Recursos visuales
 
-Se recomienda agregar un placeholder local neutro, no una representación de la técnica de un ejercicio. Puede ser un icono equivalente del sistema de diseño. Ese recurso aún no está incluido en el repositorio; nunca se debe mostrar una imagen de referencia como si fuera una fotografía o instrucción de ejecución.
+La aplicación usa el placeholder local neutro `public/exercise-placeholder.svg`, no una representación de la técnica de un ejercicio. Nunca se debe mostrar una imagen de referencia como si fuera una fotografía o instrucción de ejecución.
 
 Las imágenes reales son opcionales. Si se incorporan, documentar origen, autor, licencia comercial/distribución y atribución cuando corresponda; incluir los recursos en la aplicación para su uso offline. No extraer las fotos de los mockups ni cargar imágenes de sitios externos sin autorización. No bloquear la V1 por falta de estos recursos.
 
@@ -53,3 +53,16 @@ El documento funcional (§2.2.1, RF-23 a RF-25 y CA-25 a CA-29) es la fuente de 
 | seed-ankle-mobility | Movilidad de tobillos | Ankle mobility | mobility |
 | seed-cat-cow | Gato-vaca | Cat-cow | mobility |
 | seed-hip-flexor-stretch | Estiramiento de flexores de cadera | Hip flexor stretch | mobility |
+| seed-jump-clap | Salto y aplauso | Jump and clap | cardio-agility |
+| seed-barbell-snatch | Arranque con barra | Barbell snatch | cardio-agility |
+| seed-dumbbell-vitalization | Vitalización con mancuerna | Dumbbell vitalization | cardio-agility |
+| seed-bench-press | Press de banca | Bench press | upper-body |
+| seed-swiss-ball-push-up | Flexiones con apoyo en pelota suiza | Swiss-ball push-ups | upper-body |
+| seed-swiss-ball-upright-row | Remo erguido con pelota suiza | Swiss-ball upright row | upper-body |
+| seed-cable-row | Remo en polea | Cable row | upper-body |
+| seed-inverted-row | Remo invertido | Inverted row | upper-body |
+| seed-deadlift | Peso muerto | Deadlift | lower-body |
+| seed-lateral-step-up | Subida lateral al banco | Lateral bench step-up | lower-body |
+| seed-single-leg-leg-press | Prensa a una pierna | Single-leg leg press | lower-body |
+| seed-back-extension | Extensiones lumbares | Back extensions | core |
+| seed-agility-ladder | Pasos en escalera de coordinación | Agility ladder footwork | cardio-agility |
