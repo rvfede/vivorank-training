@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import type { CatalogExercise, Routine } from '../../../domain/model'
+import type { CatalogExercise, ExerciseObjective, Routine } from '../../../domain/model'
 import { displayExerciseName } from '../../../domain/exercise'
+import { exerciseObjectiveLabel, exerciseObjectives } from '../../../domain/exercise-objectives'
 import type { Locale } from '../../../app/locale'
 import { loadExercises, loadRoutines, removeCatalogExercise } from '../../../app/services'
 import { ExerciseImage } from '../../../shared/components/ExerciseImagePlaceholder'
@@ -11,8 +12,14 @@ export function ExerciseLibraryPage({ locale }: { readonly locale: Locale }) {
   const [exercises, setExercises] = useState<CatalogExercise[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+  const [selectedObjective, setSelectedObjective] = useState<ExerciseObjective | 'all' | 'uncategorized'>('all')
   const [notice, setNotice] = useState<{ readonly kind: 'blocked' | 'missing' | 'storage'; readonly routines?: string[] } | null>(null)
   const imageUrls = useExerciseImageUrls(exercises.map((exercise) => exercise.id))
+  const visibleExercises = selectedObjective === 'all'
+    ? exercises
+    : selectedObjective === 'uncategorized'
+      ? exercises.filter((exercise) => !exercise.objectives?.length)
+      : exercises.filter((exercise) => exercise.objectives?.includes(selectedObjective))
 
   const refresh = useCallback(async () => {
     setLoading(true)
@@ -73,15 +80,26 @@ export function ExerciseLibraryPage({ locale }: { readonly locale: Locale }) {
       </div>}
       {loading ? <p className="muted" role="status">{text.loading}</p> : error ? null : exercises.length === 0 ? (
         <div className="empty-state"><div className="empty-symbol" aria-hidden="true">＋</div><h2>{text.emptyTitle}</h2><p>{text.empty}</p><Link className="button button-primary" to="/exercises/new">{text.add}</Link></div>
-      ) : <div className="exercise-grid" role="region" aria-label={text.title}>
-        {exercises.map((exercise) => {
+      ) : <>
+        <div className="objective-filter-bar" role="group" aria-label={locale === 'es' ? 'Filtrar por objetivo' : 'Filter by objective'}>
+          <button className={`button button-small ${selectedObjective === 'all' ? 'button-filter-active' : 'button-secondary'}`} type="button" aria-pressed={selectedObjective === 'all'} onClick={() => setSelectedObjective('all')}>{locale === 'es' ? 'Todos' : 'All'}<span>{exercises.length}</span></button>
+          <button className={`button button-small ${selectedObjective === 'uncategorized' ? 'button-filter-active' : 'button-secondary'}`} type="button" aria-pressed={selectedObjective === 'uncategorized'} onClick={() => setSelectedObjective('uncategorized')}>{locale === 'es' ? 'Sin clasificar' : 'Uncategorized'}<span>{exercises.filter((exercise) => !exercise.objectives?.length).length}</span></button>
+          {exerciseObjectives.map((objective) => {
+            const count = exercises.filter((exercise) => exercise.objectives?.includes(objective)).length
+            const active = selectedObjective === objective
+            return <button className={`button button-small ${active ? 'button-filter-active' : 'button-secondary'}`} type="button" key={objective} aria-pressed={active} onClick={() => setSelectedObjective(objective)}>{exerciseObjectiveLabel(objective, locale)}<span>{count}</span></button>
+          })}
+        </div>
+        {visibleExercises.length === 0 ? <div className="empty-inline"><p>{locale === 'es' ? 'No hay ejercicios en esta categoría.' : 'There are no exercises in this category.'}</p><button className="button button-secondary" type="button" onClick={() => setSelectedObjective('all')}>{locale === 'es' ? 'Ver todos' : 'View all'}</button></div> : <div className="exercise-grid" role="region" aria-label={text.title}>
+        {visibleExercises.map((exercise) => {
           const name = displayExerciseName(exercise, locale)
           return <article className="exercise-card" key={exercise.id}>
             <ExerciseImage label={name} imageUrl={imageUrls[exercise.id]} />
-            <div className="exercise-card-content"><h2>{name}</h2><div className="exercise-card-actions"><Link className="button button-secondary button-small" to={`/exercises/${encodeURIComponent(exercise.id)}/edit`}>{text.edit}</Link><button className="button button-danger-quiet button-small" type="button" onClick={() => void onDelete(exercise)}>{text.delete}</button></div></div>
+            <div className="exercise-card-content"><h2>{name}</h2>{(exercise.objectives?.length ?? 0) > 0 && <ul className="objective-tags" aria-label={locale === 'es' ? 'Objetivos de entrenamiento' : 'Training objectives'}>{exercise.objectives?.map((objective) => <li key={objective}>{exerciseObjectiveLabel(objective, locale)}</li>)}</ul>}<div className="exercise-card-actions"><Link className="button button-secondary button-small" to={`/exercises/${encodeURIComponent(exercise.id)}/edit`}>{text.edit}</Link><button className="button button-danger-quiet button-small" type="button" onClick={() => void onDelete(exercise)}>{text.delete}</button></div></div>
           </article>
         })}
-      </div>}
+        </div>}
+      </>}
     </section>
   )
 }

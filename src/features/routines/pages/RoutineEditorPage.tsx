@@ -207,9 +207,7 @@ export function RoutineEditorPage({ locale, mode }: RoutineEditorPageProps) {
             {orderedEntries.map((entry, index) => {
               const exercise = catalog.find((item) => item.id === entry.exerciseId)
               const name = exercise ? displayExerciseName(exercise, locale) : locale === 'es' ? 'Ejercicio no disponible' : 'Exercise unavailable'
-              const instructions = exercise?.description === undefined
-                ? entry.instructions?.[locale].trim()
-                : exercise.description[locale].trim()
+              const instructions = entry.instructions?.[locale].trim() || exercise?.description?.[locale].trim()
               return (
                 <li className="entry-card" key={entry.id}>
                   <div className="entry-card-heading">

@@ -89,6 +89,7 @@ ExerciseRecord
   id: string                 // IDs seed del manifiesto; UUID para ejercicios propios
   source: "seed" | "custom"  // interno; no requiere distinción visual
   seedNames?: { es: string, en: string }
+  description?: { es: string, en: string } // indicación general del ejercicio
   customName?: string        // si existe, se muestra igual en ambos idiomas
   imageId?: string
   createdAt, updatedAt: ISO date
@@ -120,9 +121,9 @@ ImageRecord
   createdAt: ISO date
 ```
 
-Tiempos, descansos e indicaciones pertenecen a `RoutineEntry`, nunca al ejercicio del catálogo. Por eso el mismo ejercicio puede tener configuraciones distintas en distintas rutinas o aparecer más de una vez. Las indicaciones se localizan y muestran durante la sesión. El catálogo conserva la identidad y presentación compartidas.
+Tiempos, descansos e indicaciones particulares pertenecen a `RoutineEntry`; el catálogo puede aportar una descripción general reutilizable. Las indicaciones propias de una incorporación tienen prioridad durante la sesión. Por eso el mismo ejercicio puede tener configuraciones distintas en distintas rutinas o aparecer más de una vez.
 
-Los nombres seed bilingües se copian del manifiesto a la base al inicializar. `displayName(exercise, locale)` usa `customName` si existe; si no, usa `seedNames[locale]`. Renombrar establece un solo nombre propio; cambiar solo la imagen no lo hace. Al comenzar una sesión se resuelven y congelan nombres, imágenes y parámetros.
+Los nombres y descripciones seed bilingües se copian del manifiesto a la base al inicializar. `displayName(exercise, locale)` usa `customName` si existe; si no, usa `seedNames[locale]`. Renombrar establece un solo nombre propio; cambiar solo la imagen no lo hace. Al comenzar una sesión se resuelven y congelan nombres, imágenes e indicaciones.
 
 Las imágenes se guardan como `Blob` en IndexedDB. La UI crea URLs de objeto mientras se muestran y las revoca al desmontar o cambiar imagen. La V1 acepta JPEG, PNG y WebP, rechaza SVG y limita cada archivo a 10 MiB. Consultar `navigator.storage.estimate()` si está disponible y manejar `QuotaExceededError`. El manifiesto actual no contiene imágenes iniciales autorizadas.
 
@@ -136,19 +137,19 @@ Las imágenes se guardan como `Blob` en IndexedDB. La UI crea URLs de objeto mie
 
 ## 5. Inicialización del catálogo
 
-El manifiesto actual está en `docs/exercises-v1.json`. Durante la implementación debe importarse como recurso local, por ejemplo `src/content/exercises-v1.json`. `catalogVersion` identifica contenido editorial; no activa sincronización ni reinicialización.
+El manifiesto utilizado por la aplicación está en `src/content/exercises-v1.json`; `docs/exercises-v1.json` conserva una copia para consulta. `catalogVersion` identifica contenido editorial; no activa sincronización ni reinicialización.
 
 Flujo `initializeCatalogIfNeeded`:
 
 1. Abrir transacción `readwrite` sobre `exercises` y `meta`.
 2. Si `meta.catalogSeeded` no es verdadero, insertar los IDs estables del manifiesto que falten y registrar el marcador con la revisión actual en la misma transacción.
-3. Si ya está sembrado, recorrer solo las migraciones aditivas explícitas desde `catalogSeedRevision`; insertar los IDs declarados que falten, sin restaurar otros IDs borrados ni sobrescribir entradas existentes.
+3. Si ya está sembrado, recorrer solo las migraciones explícitas desde `catalogSeedRevision`; insertar los IDs nuevos declarados y completar descripciones ausentes en ejercicios existentes, sin restaurar otros IDs borrados ni sobrescribir descripciones existentes.
 4. Actualizar la revisión después de cada migración dentro de la misma transacción.
 5. Si falla cualquier escritura, abortar el commit, informar y permitir reintento.
 
 La marca y los 51 ejercicios deben confirmarse juntos en una instalación nueva. Las operaciones bulk de Dexie deben ejecutarse dentro de una transacción explícita: fuera de ella, `bulkAdd` puede dejar elementos parciales si una escritura falla. ([Dexie: transacciones](https://dexie.org/docs/Transaction/Transaction), [Dexie: `bulkAdd`](https://dexie.org/docs/Table/Table.bulkAdd%28%29))
 
-La ampliación 1.0→1.1 es una migración editorial explícita: añade los 13 IDs declarados una sola vez y no vuelve a agregar ejercicios anteriores borrados ni revierte personalizaciones. La ampliación 1.1→1.2 añade otros ocho IDs con el mismo criterio aditivo.
+La ampliación 1.0→1.1 añade los 13 IDs declarados; la ampliación 1.1→1.2 añade otros ocho. La migración 1.2→1.3 completa las descripciones ausentes en los ejercicios existentes sin restaurar ejercicios eliminados.
 
 ### 5.1. Semillas de rutinas editoriales
 

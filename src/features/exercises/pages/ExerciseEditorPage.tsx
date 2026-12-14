@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import type { CatalogExercise, LocalizedExerciseDescription } from '../../../domain/model'
+import type { CatalogExercise, ExerciseObjective, LocalizedExerciseDescription } from '../../../domain/model'
+import { exerciseObjectiveLabel, exerciseObjectives } from '../../../domain/exercise-objectives'
 import { displayExerciseName } from '../../../domain/exercise'
 import type { Locale } from '../../../app/locale'
 import { useRoutineDrafts } from '../../../app/RoutineDraftProvider'
@@ -31,12 +32,14 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
   const [savedName, setSavedName] = useState('')
   const [description, setDescription] = useState<LocalizedExerciseDescription>({ es: '', en: '' })
   const [savedDescription, setSavedDescription] = useState<LocalizedExerciseDescription>({ es: '', en: '' })
+  const [objectives, setObjectives] = useState<ExerciseObjective[]>([])
+  const [savedObjectives, setSavedObjectives] = useState<ExerciseObjective[]>([])
   const [imageUrl, setImageUrl] = useState<string | undefined>()
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [removeImage, setRemoveImage] = useState(false)
   const [hasSavedImage, setHasSavedImage] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<'load' | 'name' | 'storage' | 'image' | null>(null)
+  const [error, setError] = useState<'load' | 'name' | 'storage' | 'image' | 'objectives' | null>(null)
 
   useEffect(() => {
     let active = true
@@ -63,6 +66,9 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
         setSavedName(initialName)
         setDescription(initialDescription)
         setSavedDescription(initialDescription)
+        const initialObjectives = [...(current?.objectives ?? [])]
+        setObjectives(initialObjectives)
+        setSavedObjectives(initialObjectives)
         setImageUrl(current ? exerciseIllustrations[current.id] : undefined)
         setHasSavedImage(false)
         if (current) {
@@ -97,7 +103,7 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
     return () => URL.revokeObjectURL(objectUrl)
   }, [imageFile])
 
-  const dirty = imageFile !== null || removeImage || name !== savedName || JSON.stringify(description) !== JSON.stringify(savedDescription)
+  const dirty = imageFile !== null || removeImage || name !== savedName || JSON.stringify(description) !== JSON.stringify(savedDescription) || JSON.stringify(objectives) !== JSON.stringify(savedObjectives)
   const previewUrl = removeImage ? undefined : selectedFileUrl ?? imageUrl
 
   useEffect(() => {
@@ -117,16 +123,20 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
       setError('name')
       return
     }
+    if (objectives.length === 0) {
+      setError('objectives')
+      return
+    }
     try {
       const cleanDescription = { es: description.es.trim(), en: description.en.trim() }
       const descriptionForSave = cleanDescription
       let nextExercise: CatalogExercise
       if (mode === 'new') {
         if (!exercise) {
-          nextExercise = await makeCustomExercise(cleanName, descriptionForSave)
+          nextExercise = await makeCustomExercise(cleanName, descriptionForSave, objectives)
           setExercise(nextExercise)
         } else {
-          nextExercise = { ...exercise, customName: cleanName, description: descriptionForSave }
+          nextExercise = { ...exercise, customName: cleanName, description: descriptionForSave, objectives }
           if (JSON.stringify(nextExercise) !== JSON.stringify(exercise)) await saveCatalogExercise(nextExercise)
         }
       } else {
@@ -136,7 +146,7 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
         const renamedExercise = exercise.source === 'seed'
           ? { ...exercise, customName: wasUnrenamedSeed && cleanName === originalSeedName ? undefined : cleanName }
           : { ...exercise, customName: cleanName }
-        nextExercise = { ...renamedExercise, description: descriptionForSave }
+        nextExercise = { ...renamedExercise, description: descriptionForSave, objectives }
         await saveCatalogExercise(nextExercise)
       }
 
@@ -146,6 +156,7 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
       setExercise(nextExercise)
       setSavedName(cleanName)
       setSavedDescription(description)
+      setSavedObjectives(objectives)
       setImageFile(null)
       setRemoveImage(false)
       setError(null)
@@ -188,7 +199,7 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
     <section className="page-content exercise-editor-page" aria-labelledby="page-title">
       <div className="page-heading"><p className="eyebrow">{locale === 'es' ? 'BIBLIOTECA PERSONAL' : 'PERSONAL LIBRARY'}</p><h1 id="page-title">{mode === 'new' ? text.titleNew : text.titleEdit}</h1><p className="page-description">{text.intro}</p></div>
       {loading ? <p className="muted" role="status">{text.loading}</p> : error === 'load' ? <div className="inline-error" role="alert">{text.loadError}<Link className="button button-secondary" to={returnTo ?? '/library'}>{locale === 'es' ? 'Volver' : 'Go back'}</Link></div> : <>
-        {error && <p className="inline-error" role="alert" id={error === 'name' ? 'exercise-name-error' : error === 'image' ? 'exercise-image-error' : undefined}>{error === 'name' ? text.nameError : error === 'image' ? text.imageError : text.storageError}</p>}
+        {error && error !== 'objectives' && <p className="inline-error" role="alert" id={error === 'name' ? 'exercise-name-error' : error === 'image' ? 'exercise-image-error' : undefined}>{error === 'name' ? text.nameError : error === 'image' ? text.imageError : text.storageError}</p>}
         <div className="exercise-edit-layout">
           <div className="exercise-image-editor"><ExerciseImage label={name.trim() || text.placeholderTitle} imageUrl={previewUrl} /></div>
           <div className="exercise-form-card">
@@ -196,6 +207,17 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
             <input id="exercise-name" className="text-input" autoComplete="off" required aria-invalid={error === 'name'} aria-describedby={error === 'name' ? 'exercise-name-error' : undefined} value={name} placeholder={text.placeholder} onChange={(event) => { setName(event.currentTarget.value); setError(null) }} />
             <label className="field-label exercise-description-label" htmlFor="exercise-description">{text.description}</label>
             <textarea id="exercise-description" className="text-input textarea-input" maxLength={1000} value={description[locale]} placeholder={text.descriptionPlaceholder} onChange={(event) => { setDescription((current) => ({ ...current, [locale]: event.currentTarget.value })); setError(null) }} />
+            <fieldset className="objective-fieldset" aria-invalid={error === 'objectives'} aria-describedby={error === 'objectives' ? 'exercise-objectives-error' : undefined}>
+              <legend>{locale === 'es' ? 'Objetivos de entrenamiento' : 'Training objectives'}</legend>
+              <p className="muted">{locale === 'es' ? 'Elige al menos uno; puedes seleccionar varios.' : 'Choose at least one; you can select more than one.'}</p>
+              {error === 'objectives' && <p className="field-error" id="exercise-objectives-error" role="alert">{locale === 'es' ? 'Selecciona al menos un objetivo.' : 'Select at least one objective.'}</p>}
+              <div className="objective-options">
+                {exerciseObjectives.map((objective) => <label className="objective-option" key={objective}>
+                  <input type="checkbox" checked={objectives.includes(objective)} onChange={() => { setObjectives((current) => current.includes(objective) ? current.filter((item) => item !== objective) : [...current, objective]); setError(null) }} />
+                  <span>{exerciseObjectiveLabel(objective, locale)}</span>
+                </label>)}
+              </div>
+            </fieldset>
             <fieldset className="image-fieldset" aria-invalid={error === 'image'} aria-describedby={error === 'image' ? 'exercise-image-error' : undefined}><legend>{text.image}</legend><p className="muted">{text.formats}</p>
               <label className="button button-secondary file-button">{hasSavedImage || imageFile ? text.replace : text.choose}<input type="file" accept="image/jpeg,image/png,image/webp" aria-describedby={error === 'image' ? 'exercise-image-error' : undefined} onChange={(event) => onSelectImage(event.currentTarget.files?.[0])} /></label>
               {(hasSavedImage || imageFile) && <button className="button button-danger-quiet" type="button" onClick={() => { setImageFile(null); setRemoveImage(true); setError(null) }}>{text.remove}</button>}

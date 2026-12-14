@@ -1,5 +1,5 @@
 {
-  "catalogVersion": "1.2",
+  "catalogVersion": "1.4",
   "languages": [
     "es",
     "en"
@@ -37,6 +37,122 @@
         "seed-single-leg-calf-raise",
         "seed-isometric-biceps-curl"
       ]
+    },
+    {
+      "fromRevision": "1.2",
+      "toRevision": "1.3",
+      "exerciseIds": [],
+      "descriptionExerciseIds": [
+        "seed-squat",
+        "seed-lunge",
+        "seed-lateral-lunge",
+        "seed-glute-bridge",
+        "seed-calf-raise",
+        "seed-wall-sit",
+        "seed-push-up",
+        "seed-incline-push-up",
+        "seed-pull-up",
+        "seed-band-row",
+        "seed-shoulder-press",
+        "seed-biceps-curl",
+        "seed-front-plank",
+        "seed-side-plank",
+        "seed-crunch",
+        "seed-dead-bug",
+        "seed-bird-dog",
+        "seed-mountain-climber",
+        "seed-jumping-jack",
+        "seed-burpee",
+        "seed-lateral-hop",
+        "seed-lateral-shuffle",
+        "seed-high-knees",
+        "seed-jump-rope",
+        "seed-trunk-rotation",
+        "seed-hip-mobility",
+        "seed-shoulder-mobility",
+        "seed-ankle-mobility",
+        "seed-cat-cow",
+        "seed-hip-flexor-stretch",
+        "seed-jump-clap",
+        "seed-barbell-snatch",
+        "seed-dumbbell-vitalization",
+        "seed-bench-press",
+        "seed-swiss-ball-push-up",
+        "seed-swiss-ball-upright-row",
+        "seed-cable-row",
+        "seed-inverted-row",
+        "seed-deadlift",
+        "seed-lateral-step-up",
+        "seed-single-leg-leg-press",
+        "seed-back-extension",
+        "seed-agility-ladder",
+        "seed-inverted-plank",
+        "seed-horse-stance",
+        "seed-isometric-bottom-push-up",
+        "seed-pinch-grip",
+        "seed-elevated-heel-glute-bridge",
+        "seed-dead-hang",
+        "seed-single-leg-calf-raise",
+        "seed-isometric-biceps-curl"
+      ]
+    },
+    {
+      "fromRevision": "1.3",
+      "toRevision": "1.4",
+      "exerciseIds": [],
+      "objectiveExerciseIds": [
+        "seed-squat",
+        "seed-lunge",
+        "seed-lateral-lunge",
+        "seed-glute-bridge",
+        "seed-calf-raise",
+        "seed-wall-sit",
+        "seed-push-up",
+        "seed-incline-push-up",
+        "seed-pull-up",
+        "seed-band-row",
+        "seed-shoulder-press",
+        "seed-biceps-curl",
+        "seed-front-plank",
+        "seed-side-plank",
+        "seed-crunch",
+        "seed-dead-bug",
+        "seed-bird-dog",
+        "seed-mountain-climber",
+        "seed-jumping-jack",
+        "seed-burpee",
+        "seed-lateral-hop",
+        "seed-lateral-shuffle",
+        "seed-high-knees",
+        "seed-jump-rope",
+        "seed-trunk-rotation",
+        "seed-hip-mobility",
+        "seed-shoulder-mobility",
+        "seed-ankle-mobility",
+        "seed-cat-cow",
+        "seed-hip-flexor-stretch",
+        "seed-jump-clap",
+        "seed-barbell-snatch",
+        "seed-dumbbell-vitalization",
+        "seed-bench-press",
+        "seed-swiss-ball-push-up",
+        "seed-swiss-ball-upright-row",
+        "seed-cable-row",
+        "seed-inverted-row",
+        "seed-deadlift",
+        "seed-lateral-step-up",
+        "seed-single-leg-leg-press",
+        "seed-back-extension",
+        "seed-agility-ladder",
+        "seed-inverted-plank",
+        "seed-horse-stance",
+        "seed-isometric-bottom-push-up",
+        "seed-pinch-grip",
+        "seed-elevated-heel-glute-bridge",
+        "seed-dead-hang",
+        "seed-single-leg-calf-raise",
+        "seed-isometric-biceps-curl"
+      ]
     }
   ],
   "exercises": [
@@ -46,8 +162,15 @@
         "es": "Sentadillas",
         "en": "Squats"
       },
+      "description": {
+        "es": "Separá los pies al ancho de hombros, llevá la cadera atrás y flexioná las rodillas. Bajá hasta donde mantengas los talones apoyados y volvé a pararte.",
+        "en": "Stand with feet about shoulder-width apart, send your hips back, and bend your knees. Lower while keeping your heels down, then stand back up."
+      },
       "editorialGroup": "lower-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-lunge",
@@ -55,8 +178,16 @@
         "es": "Estocadas",
         "en": "Lunges"
       },
+      "description": {
+        "es": "Da un paso y flexioná ambas rodillas, manteniendo el torso erguido y la rodilla delantera alineada con el pie. Empujá el suelo para volver y cambiá de lado.",
+        "en": "Step forward or back and bend both knees, keeping your torso upright and front knee aligned with your foot. Push through the floor to return and switch sides."
+      },
       "editorialGroup": "lower-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "balance"
+      ]
     },
     {
       "id": "seed-lateral-lunge",
@@ -64,8 +195,16 @@
         "es": "Estocadas laterales",
         "en": "Lateral lunges"
       },
+      "description": {
+        "es": "Da un paso amplio hacia un costado y llevá la cadera hacia atrás mientras flexionás esa rodilla. Mantené la otra pierna extendida y volvé al centro.",
+        "en": "Take a wide step to one side and send your hips back as you bend that knee. Keep the other leg extended and return to the center."
+      },
       "editorialGroup": "lower-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "balance"
+      ]
     },
     {
       "id": "seed-glute-bridge",
@@ -73,8 +212,15 @@
         "es": "Puente de glúteos",
         "en": "Glute bridge"
       },
+      "description": {
+        "es": "Acostate boca arriba con las rodillas flexionadas y los pies apoyados. Elevá la cadera apretando los glúteos, sin arquear la espalda, y bajá con control.",
+        "en": "Lie on your back with knees bent and feet flat. Lift your hips by squeezing your glutes without arching your back, then lower with control."
+      },
       "editorialGroup": "lower-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-calf-raise",
@@ -82,8 +228,16 @@
         "es": "Elevación de talones",
         "en": "Calf raises"
       },
+      "description": {
+        "es": "Parate con los pies al ancho de cadera. Elevá los talones para quedar sobre las puntas y bajalos despacio; podés apoyarte para mantener el equilibrio.",
+        "en": "Stand with feet hip-width apart. Rise onto your toes, then lower your heels slowly. Hold a support if you need help balancing."
+      },
       "editorialGroup": "lower-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "balance"
+      ]
     },
     {
       "id": "seed-wall-sit",
@@ -91,8 +245,16 @@
         "es": "Sentadilla isométrica contra la pared",
         "en": "Wall sit"
       },
+      "description": {
+        "es": "Apoyá la espalda contra una pared y deslizate hasta una posición cómoda, con los pies firmes y las rodillas alineadas con ellos. Sostené la postura y respirá.",
+        "en": "Lean your back against a wall and slide into a comfortable position, with feet planted and knees aligned over them. Hold the position and breathe."
+      },
       "editorialGroup": "lower-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "endurance"
+      ]
     },
     {
       "id": "seed-push-up",
@@ -100,8 +262,15 @@
         "es": "Flexiones",
         "en": "Push-ups"
       },
+      "description": {
+        "es": "Apoyá las manos un poco más abiertas que los hombros y alineá cabeza, tronco y piernas. Flexioná los codos para acercar el pecho al suelo y empujá para subir.",
+        "en": "Place your hands slightly wider than your shoulders and align your head, torso, and legs. Bend your elbows to lower your chest, then push back up."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-incline-push-up",
@@ -109,8 +278,15 @@
         "es": "Flexiones inclinadas",
         "en": "Incline push-ups"
       },
+      "description": {
+        "es": "Apoyá las manos sobre una superficie firme y elevada. Mantené el cuerpo alineado, acercá el pecho al apoyo flexionando los codos y empujá para volver.",
+        "en": "Place your hands on a stable raised surface. Keep your body aligned, lower your chest toward the support by bending your elbows, then push back."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-pull-up",
@@ -118,8 +294,15 @@
         "es": "Dominadas",
         "en": "Pull-ups"
       },
+      "description": {
+        "es": "Colgate de una barra firme y llevá el pecho hacia ella flexionando los brazos. Bajá despacio hasta extenderlos; usá asistencia si la necesitás.",
+        "en": "Hang from a secure bar and pull your chest toward it by bending your arms. Lower slowly until your arms extend; use assistance if needed."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-band-row",
@@ -127,8 +310,15 @@
         "es": "Remo con banda",
         "en": "Resistance band row"
       },
+      "description": {
+        "es": "Fijá la banda a la altura del torso y sujetá sus extremos. Llevá los codos hacia atrás, acercando los omóplatos, y volvé a extender los brazos lentamente.",
+        "en": "Anchor the band at torso height and hold its ends. Pull your elbows back and bring your shoulder blades together, then slowly extend your arms."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-shoulder-press",
@@ -136,8 +326,15 @@
         "es": "Press de hombros",
         "en": "Shoulder press"
       },
+      "description": {
+        "es": "Sostené las pesas a la altura de los hombros. Empujalas hacia arriba sin arquear la espalda y bajalas con control hasta la posición inicial.",
+        "en": "Hold the weights at shoulder height. Press them overhead without arching your back, then lower them with control to the starting position."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-biceps-curl",
@@ -145,8 +342,15 @@
         "es": "Curl de bíceps",
         "en": "Biceps curls"
       },
+      "description": {
+        "es": "Mantené los codos cerca del torso. Flexioná los brazos para subir las pesas hacia los hombros sin balancearte y bajalas despacio.",
+        "en": "Keep your elbows close to your sides. Bend your arms to curl the weights toward your shoulders without swinging, then lower them slowly."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-front-plank",
@@ -154,8 +358,16 @@
         "es": "Plancha frontal",
         "en": "Front plank"
       },
+      "description": {
+        "es": "Apoyá los antebrazos y las puntas de los pies, con los codos debajo de los hombros. Alineá el cuerpo, activá el abdomen y respirá sin hundir la cintura.",
+        "en": "Rest on your forearms and toes with elbows under your shoulders. Align your body, brace your core, and breathe without letting your hips sag."
+      },
       "editorialGroup": "core",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "endurance"
+      ]
     },
     {
       "id": "seed-side-plank",
@@ -163,8 +375,16 @@
         "es": "Plancha lateral",
         "en": "Side plank"
       },
+      "description": {
+        "es": "Apoyate sobre un antebrazo, con el codo debajo del hombro. Elevá la cadera y alineá el cuerpo de lado; podés apoyar las rodillas para hacerlo más accesible.",
+        "en": "Rest on one forearm with your elbow under your shoulder. Lift your hips and align your body sideways; bend your knees to make it easier."
+      },
       "editorialGroup": "core",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "balance"
+      ]
     },
     {
       "id": "seed-crunch",
@@ -172,8 +392,15 @@
         "es": "Abdominales (crunch)",
         "en": "Crunches"
       },
+      "description": {
+        "es": "Acostate boca arriba con las rodillas flexionadas. Elevá los hombros acercando las costillas a la pelvis y bajá despacio, sin tirar del cuello.",
+        "en": "Lie on your back with knees bent. Lift your shoulders by bringing your ribs toward your pelvis, then lower slowly without pulling on your neck."
+      },
       "editorialGroup": "core",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-dead-bug",
@@ -181,8 +408,16 @@
         "es": "Dead bug",
         "en": "Dead bug"
       },
+      "description": {
+        "es": "Acostate boca arriba con brazos arriba y rodillas flexionadas. Extendé lentamente un brazo y la pierna contraria sin despegar la zona lumbar del suelo; alterná.",
+        "en": "Lie on your back with arms raised and knees bent. Slowly extend one arm and the opposite leg while keeping your lower back on the floor; alternate sides."
+      },
       "editorialGroup": "core",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "coordination"
+      ]
     },
     {
       "id": "seed-bird-dog",
@@ -190,8 +425,17 @@
         "es": "Bird dog",
         "en": "Bird dog"
       },
+      "description": {
+        "es": "En cuatro apoyos, extendé un brazo y la pierna contraria sin girar la cadera ni arquear la espalda. Volvé al centro y alterná los lados.",
+        "en": "On hands and knees, extend one arm and the opposite leg without rotating your hips or arching your back. Return to center and switch sides."
+      },
       "editorialGroup": "core",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "balance",
+        "coordination"
+      ]
     },
     {
       "id": "seed-mountain-climber",
@@ -199,8 +443,16 @@
         "es": "Escaladores",
         "en": "Mountain climbers"
       },
+      "description": {
+        "es": "Desde una plancha con brazos extendidos, acercá una rodilla al pecho y luego alterná con la otra. Mantené los hombros sobre las manos y el tronco firme.",
+        "en": "Start in a straight-arm plank. Drive one knee toward your chest, then alternate. Keep your shoulders over your hands and your torso steady."
+      },
       "editorialGroup": "core",
-      "image": null
+      "image": null,
+      "objectives": [
+        "endurance",
+        "coordination"
+      ]
     },
     {
       "id": "seed-jumping-jack",
@@ -208,8 +460,16 @@
         "es": "Jumping jacks",
         "en": "Jumping jacks"
       },
+      "description": {
+        "es": "Saltá separando los pies mientras llevás los brazos por encima de la cabeza. Saltá otra vez para juntar los pies y bajar los brazos.",
+        "en": "Jump your feet apart as you raise your arms overhead. Jump again to bring your feet together and lower your arms."
+      },
       "editorialGroup": "cardio-agility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "endurance",
+        "coordination"
+      ]
     },
     {
       "id": "seed-burpee",
@@ -217,8 +477,16 @@
         "es": "Burpees",
         "en": "Burpees"
       },
+      "description": {
+        "es": "Flexioná las piernas, apoyá las manos y llevá los pies atrás hasta una plancha. Volvé a acercarlos y parate; el salto final es opcional.",
+        "en": "Bend your knees, place your hands down, and step or jump your feet back to a plank. Bring them forward and stand; the final jump is optional."
+      },
       "editorialGroup": "cardio-agility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "endurance"
+      ]
     },
     {
       "id": "seed-lateral-hop",
@@ -226,8 +494,16 @@
         "es": "Saltos laterales",
         "en": "Lateral hops"
       },
+      "description": {
+        "es": "Saltá de lado a lado sobre una línea imaginaria. Aterrizá suavemente con las rodillas flexionadas y mantené el equilibrio antes de cada nuevo salto.",
+        "en": "Hop from side to side over an imaginary line. Land softly with knees bent and regain your balance before each jump."
+      },
       "editorialGroup": "cardio-agility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "speed",
+        "balance"
+      ]
     },
     {
       "id": "seed-lateral-shuffle",
@@ -235,8 +511,16 @@
         "es": "Desplazamientos laterales",
         "en": "Lateral shuffles"
       },
+      "description": {
+        "es": "Flexioná levemente las rodillas y desplazate rápido hacia un lado con pasos cortos. Evitá cruzar los pies y cambiá de dirección con control.",
+        "en": "Bend your knees slightly and move quickly sideways with short steps. Avoid crossing your feet and change direction with control."
+      },
       "editorialGroup": "cardio-agility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "speed",
+        "coordination"
+      ]
     },
     {
       "id": "seed-high-knees",
@@ -244,8 +528,17 @@
         "es": "Skipping (rodillas altas)",
         "en": "High knees"
       },
+      "description": {
+        "es": "Trotá en el lugar elevando las rodillas de forma alternada. Mantené el torso erguido y acompañá el movimiento con los brazos.",
+        "en": "Jog in place while alternately lifting your knees. Keep your torso upright and move your arms naturally."
+      },
       "editorialGroup": "cardio-agility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "speed",
+        "endurance",
+        "coordination"
+      ]
     },
     {
       "id": "seed-jump-rope",
@@ -253,8 +546,16 @@
         "es": "Salto de cuerda",
         "en": "Jump rope"
       },
+      "description": {
+        "es": "Sostené la cuerda con las manos a los costados y girala desde las muñecas. Hacé saltos bajos y suaves, manteniendo un ritmo cómodo.",
+        "en": "Hold the rope handles at your sides and turn the rope with your wrists. Make small, light jumps at a comfortable pace."
+      },
       "editorialGroup": "cardio-agility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "endurance",
+        "coordination"
+      ]
     },
     {
       "id": "seed-trunk-rotation",
@@ -262,8 +563,15 @@
         "es": "Rotación de tronco",
         "en": "Trunk rotations"
       },
+      "description": {
+        "es": "Parate con los pies firmes y el torso erguido. Girá suavemente el tronco hacia un lado y hacia el otro, sin forzar el rango de movimiento.",
+        "en": "Stand with your feet planted and torso upright. Gently rotate your trunk from side to side without forcing the range of motion."
+      },
       "editorialGroup": "mobility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "mobility"
+      ]
     },
     {
       "id": "seed-hip-mobility",
@@ -271,8 +579,15 @@
         "es": "Movilidad de cadera",
         "en": "Hip mobility"
       },
+      "description": {
+        "es": "Con apoyo si hace falta, mové la cadera lentamente en círculos o llevando una rodilla hacia afuera y hacia adentro. Repetí de ambos lados.",
+        "en": "Use support if needed and slowly circle your hips, or move one knee out and in. Repeat on both sides."
+      },
       "editorialGroup": "mobility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "mobility"
+      ]
     },
     {
       "id": "seed-shoulder-mobility",
@@ -280,8 +595,15 @@
         "es": "Movilidad de hombros",
         "en": "Shoulder mobility"
       },
+      "description": {
+        "es": "Hacé círculos amplios y controlados con los hombros o los brazos, primero hacia adelante y luego hacia atrás. Mantené el cuello relajado.",
+        "en": "Make slow, comfortable circles with your shoulders or arms, first forward and then backward. Keep your neck relaxed."
+      },
       "editorialGroup": "mobility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "mobility"
+      ]
     },
     {
       "id": "seed-ankle-mobility",
@@ -289,8 +611,15 @@
         "es": "Movilidad de tobillos",
         "en": "Ankle mobility"
       },
+      "description": {
+        "es": "Con el talón apoyado, llevá la rodilla suavemente hacia adelante sobre los dedos del pie y volvé. Repetí varias veces y cambiá de lado.",
+        "en": "Keep your heel down as you gently move your knee forward over your toes and return. Repeat several times, then switch sides."
+      },
       "editorialGroup": "mobility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "mobility"
+      ]
     },
     {
       "id": "seed-cat-cow",
@@ -298,8 +627,16 @@
         "es": "Gato-vaca",
         "en": "Cat-cow"
       },
+      "description": {
+        "es": "En cuatro apoyos, redondeá la espalda llevando el mentón hacia el pecho. Después, extendé suavemente la espalda y mirá al frente; coordiná con la respiración.",
+        "en": "On hands and knees, round your back and tuck your chin. Then gently extend your back and look forward, moving with your breath."
+      },
       "editorialGroup": "mobility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "mobility",
+        "coordination"
+      ]
     },
     {
       "id": "seed-hip-flexor-stretch",
@@ -307,8 +644,15 @@
         "es": "Estiramiento de flexores de cadera",
         "en": "Hip flexor stretch"
       },
+      "description": {
+        "es": "En posición de zancada, apoyá una rodilla en el suelo y llevá suavemente la cadera hacia adelante. Mantené el torso erguido y cambiá de lado.",
+        "en": "Kneel in a lunge position and gently shift your hips forward. Keep your torso upright, then switch sides."
+      },
       "editorialGroup": "mobility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "mobility"
+      ]
     },
     {
       "id": "seed-jump-clap",
@@ -316,8 +660,16 @@
         "es": "Salto y aplauso",
         "en": "Jump and clap"
       },
+      "description": {
+        "es": "Hacé un salto vertical cómodo y aplaudí por encima de la cabeza. Aterrizá suavemente con las rodillas flexionadas y repetí.",
+        "en": "Make a comfortable vertical jump and clap overhead. Land softly with your knees bent, then repeat."
+      },
       "editorialGroup": "cardio-agility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "speed",
+        "coordination"
+      ]
     },
     {
       "id": "seed-barbell-snatch",
@@ -325,8 +677,17 @@
         "es": "Arranque con barra",
         "en": "Barbell snatch"
       },
+      "description": {
+        "es": "Con una carga que puedas controlar y técnica aprendida, llevá la barra desde abajo hasta encima de la cabeza en un movimiento continuo. Mantené la barra cerca del cuerpo.",
+        "en": "Using a load you can control and a learned technique, move the bar from below to overhead in one continuous motion. Keep the bar close to your body."
+      },
       "editorialGroup": "cardio-agility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "speed",
+        "coordination"
+      ]
     },
     {
       "id": "seed-dumbbell-vitalization",
@@ -334,8 +695,16 @@
         "es": "Vitalización con mancuerna",
         "en": "Dumbbell vitalization"
       },
+      "description": {
+        "es": "Sostené una mancuerna frente a los muslos. Llevá la cadera hacia atrás e incliná el torso con la espalda larga; volvé a pararte extendiendo la cadera.",
+        "en": "Hold a dumbbell in front of your thighs. Push your hips back and hinge with a long spine; stand by extending your hips."
+      },
       "editorialGroup": "cardio-agility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "mobility"
+      ]
     },
     {
       "id": "seed-bench-press",
@@ -343,8 +712,15 @@
         "es": "Press de banca",
         "en": "Bench press"
       },
+      "description": {
+        "es": "Acostate en un banco con los pies firmes. Bajá la barra hacia el pecho con control y empujala hasta extender los brazos, sin perder la estabilidad.",
+        "en": "Lie on a bench with your feet planted. Lower the bar toward your chest with control, then press it up until your arms extend while staying steady."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-swiss-ball-push-up",
@@ -352,8 +728,16 @@
         "es": "Flexiones con apoyo en pelota suiza",
         "en": "Swiss-ball push-ups"
       },
+      "description": {
+        "es": "Apoyá las manos sobre una pelota suiza firme y los pies en el suelo. Mantené el cuerpo alineado, acercá el pecho a la pelota y empujá para subir.",
+        "en": "Place your hands on a stable Swiss ball and your feet on the floor. Keep your body aligned, lower your chest toward the ball, then push back up."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "balance"
+      ]
     },
     {
       "id": "seed-swiss-ball-upright-row",
@@ -361,8 +745,16 @@
         "es": "Remo erguido con pelota suiza",
         "en": "Swiss-ball upright row"
       },
+      "description": {
+        "es": "Sentate sobre una pelota suiza con los pies firmes y una pesa en cada mano. Elevá las pesas frente al cuerpo hasta una altura cómoda y bajalas lentamente.",
+        "en": "Sit on a Swiss ball with your feet planted and a weight in each hand. Raise the weights in front of your body to a comfortable height, then lower slowly."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "balance"
+      ]
     },
     {
       "id": "seed-cable-row",
@@ -370,8 +762,15 @@
         "es": "Remo en polea",
         "en": "Cable row"
       },
+      "description": {
+        "es": "Sentate frente a la polea con la espalda erguida. Llevá el agarre hacia el torso con los codos cerca del cuerpo y extendé los brazos lentamente.",
+        "en": "Sit facing the cable machine with your back upright. Pull the handle toward your torso with elbows close to your sides, then slowly extend your arms."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-inverted-row",
@@ -379,8 +778,15 @@
         "es": "Remo invertido",
         "en": "Inverted row"
       },
+      "description": {
+        "es": "Colocate debajo de una barra firme y sujetala con los brazos extendidos. Llevá el pecho hacia la barra manteniendo el cuerpo alineado y bajá con control.",
+        "en": "Position yourself under a secure bar and hold it with arms extended. Pull your chest toward the bar while keeping your body aligned, then lower with control."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-deadlift",
@@ -388,8 +794,15 @@
         "es": "Peso muerto",
         "en": "Deadlift"
       },
+      "description": {
+        "es": "Parate frente a la barra con los pies firmes. Llevá la cadera atrás, sujetá la barra y extendé cadera y rodillas para levantarte; bajala cerca del cuerpo con control.",
+        "en": "Stand close to the bar with feet planted. Hinge at your hips, grip the bar, and extend your hips and knees to stand; lower it close to your body with control."
+      },
       "editorialGroup": "lower-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-lateral-step-up",
@@ -397,8 +810,16 @@
         "es": "Subida lateral al banco",
         "en": "Lateral bench step-up"
       },
+      "description": {
+        "es": "Parate de costado junto a un banco estable. Apoyá el pie más cercano sobre el banco, subí empujando con esa pierna y bajá despacio; repetí del otro lado.",
+        "en": "Stand sideways beside a stable bench. Place the nearer foot on it, step up by pushing through that leg, and lower slowly; repeat on the other side."
+      },
       "editorialGroup": "lower-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "balance"
+      ]
     },
     {
       "id": "seed-single-leg-leg-press",
@@ -406,8 +827,16 @@
         "es": "Prensa a una pierna",
         "en": "Single-leg leg press"
       },
+      "description": {
+        "es": "En la prensa, apoyá un pie en la plataforma y destrabá el seguro. Flexioná la rodilla hasta un rango cómodo y empujá sin bloquearla; completá ambos lados.",
+        "en": "Place one foot on the leg-press platform and release the safety. Bend your knee through a comfortable range, then press without locking it; work both sides."
+      },
       "editorialGroup": "lower-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "balance"
+      ]
     },
     {
       "id": "seed-back-extension",
@@ -415,8 +844,15 @@
         "es": "Extensiones lumbares",
         "en": "Back extensions"
       },
+      "description": {
+        "es": "Apoyá la pelvis en el banco de extensiones y mantené la espalda larga. Elevá el torso hasta alinearlo con las piernas y volvé sin hiperextender la cintura.",
+        "en": "Position your hips on the extension bench and keep your back long. Raise your torso until it aligns with your legs, then return without overextending your lower back."
+      },
       "editorialGroup": "core",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-agility-ladder",
@@ -424,8 +860,16 @@
         "es": "Pasos en escalera de coordinación",
         "en": "Agility ladder footwork"
       },
+      "description": {
+        "es": "Avanzá por la escalera apoyando los pies dentro de cada espacio con pasos rápidos y livianos. Mirá hacia adelante y elegí un patrón que puedas controlar.",
+        "en": "Move through the ladder with quick, light steps, placing your feet in each space. Look ahead and choose a pattern you can control."
+      },
       "editorialGroup": "cardio-agility",
-      "image": null
+      "image": null,
+      "objectives": [
+        "speed",
+        "coordination"
+      ]
     },
     {
       "id": "seed-inverted-plank",
@@ -433,8 +877,16 @@
         "es": "Plancha invertida",
         "en": "Reverse plank"
       },
+      "description": {
+        "es": "Sentate con las manos detrás de la cadera y los dedos hacia adelante. Elevá la pelvis hasta alinear el cuerpo y sostené la posición respirando; podés flexionar las rodillas.",
+        "en": "Sit with your hands behind your hips and fingers pointing forward. Lift your pelvis until your body is aligned and hold while breathing; bend your knees to make it easier."
+      },
       "editorialGroup": "core",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "balance"
+      ]
     },
     {
       "id": "seed-horse-stance",
@@ -442,8 +894,17 @@
         "es": "Postura del caballo",
         "en": "Horse stance"
       },
+      "description": {
+        "es": "Separá los pies más que el ancho de hombros y flexioná las rodillas. Mantené el torso erguido y las rodillas alineadas con los pies mientras sostenés la postura.",
+        "en": "Stand with feet wider than shoulder-width and bend your knees. Keep your torso upright and knees aligned with your feet as you hold the position."
+      },
       "editorialGroup": "lower-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "endurance",
+        "balance"
+      ]
     },
     {
       "id": "seed-isometric-bottom-push-up",
@@ -451,8 +912,16 @@
         "es": "Flexión isométrica abajo",
         "en": "Bottom-position push-up hold"
       },
+      "description": {
+        "es": "Adoptá la posición baja de una flexión, con el pecho cerca del suelo y el cuerpo alineado. Sostené sin contener la respiración; apoyá las rodillas si lo necesitás.",
+        "en": "Hold the bottom of a push-up with your chest near the floor and your body aligned. Keep breathing; rest your knees on the floor if needed."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "endurance"
+      ]
     },
     {
       "id": "seed-pinch-grip",
@@ -460,8 +929,15 @@
         "es": "Agarre en pinza",
         "en": "Pinch grip"
       },
+      "description": {
+        "es": "Sujetá un objeto plano y estable entre el pulgar y los dedos. Mantené la muñeca recta, sostené sin que el objeto se deslice y cambiá de mano.",
+        "en": "Hold a flat, stable object between your thumb and fingers. Keep your wrist straight, maintain the grip without letting the object slip, and switch hands."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-elevated-heel-glute-bridge",
@@ -469,8 +945,15 @@
         "es": "Puente de glúteos con talones elevados",
         "en": "Elevated-heel glute bridge"
       },
+      "description": {
+        "es": "Acostate boca arriba y apoyá los talones sobre una superficie firme y baja. Elevá la cadera apretando los glúteos, sostené un instante y bajá con control.",
+        "en": "Lie on your back with your heels on a low, stable surface. Lift your hips by squeezing your glutes, pause briefly, and lower with control."
+      },
       "editorialGroup": "lower-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
     },
     {
       "id": "seed-dead-hang",
@@ -478,8 +961,16 @@
         "es": "Suspensión pasiva en barra",
         "en": "Passive bar hang"
       },
+      "description": {
+        "es": "Colgate de una barra firme con los brazos extendidos y el cuerpo quieto. Respirá y bajá antes de perder el agarre; podés apoyar parcialmente los pies.",
+        "en": "Hang from a secure bar with arms extended and body still. Keep breathing and get down before your grip gives out; you may partly support your feet."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "endurance"
+      ]
     },
     {
       "id": "seed-single-leg-calf-raise",
@@ -487,8 +978,16 @@
         "es": "Elevación unilateral de talón",
         "en": "Single-leg calf raise"
       },
+      "description": {
+        "es": "Parate sobre un pie y apoyate si hace falta. Elevá el talón, sostené brevemente y bajá despacio; completá las repeticiones y cambiá de pierna.",
+        "en": "Stand on one foot and hold a support if needed. Raise your heel, pause briefly, and lower slowly; finish your repetitions and switch legs."
+      },
       "editorialGroup": "lower-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "balance"
+      ]
     },
     {
       "id": "seed-isometric-biceps-curl",
@@ -496,8 +995,16 @@
         "es": "Curl isométrico de bíceps",
         "en": "Isometric biceps curl"
       },
+      "description": {
+        "es": "Sostené las pesas con los codos flexionados y cerca del torso. Mantené la posición sin balancearte y seguí respirando.",
+        "en": "Hold the weights with your elbows bent and close to your sides. Stay still without swinging and keep breathing."
+      },
       "editorialGroup": "upper-body",
-      "image": null
+      "image": null,
+      "objectives": [
+        "strength",
+        "endurance"
+      ]
     }
   ]
 }

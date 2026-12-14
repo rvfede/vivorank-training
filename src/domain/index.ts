@@ -1,4 +1,6 @@
 export * from './model'
+export * from './exercise-objectives'
+export * from './exercise-objectives'
 export * from './routine'
 export * from './session'
 export * from './validation'

@@ -1,13 +1,14 @@
 # Catálogo inicial — V1
 
-`exercises-v1.json` contiene los 43 ejercicios de la revisión de catálogo 1.1 de VivoRank Training. La revisión incluye una migración aditiva desde 1.0. Es un manifiesto de contenido, no una definición del esquema físico de almacenamiento ni un contrato público de API.
+`exercises-v1.json` contiene los 51 ejercicios de la revisión de catálogo 1.3 de VivoRank Training, con nombres y descripciones breves en español e inglés. Es un manifiesto de contenido, no una definición del esquema físico de almacenamiento ni un contrato público de API.
 
 - `id`: identidad inicial estable, no derivar del nombre traducido.
 - `name.es`, `name.en`: nombres iniciales para ambos idiomas.
-- `editorialGroup`: agrupación editorial para revisar los 43 registros; no exige categorías, filtros ni campos persistentes en el producto.
+- `description.es`, `description.en`: indicaciones generales de ejecución para ambos idiomas. Las indicaciones específicas de una incorporación en una rutina tienen prioridad.
+- `editorialGroup`: agrupación editorial para revisar los 51 registros; no exige categorías, filtros ni campos persistentes en el producto.
 - `image`: referencia opcional a un recurso local autorizado. Todos los valores son `null` en este paquete. No hay imágenes demostrativas aportadas ni licencias verificadas.
 
-El manifiesto del catálogo no incluye series, tiempos, descansos ni instrucciones deportivas. La rutina editorial se mantiene por separado en `src/content/routine-seeds.ts`; no interpretar el catálogo como una recomendación para un usuario particular.
+El manifiesto del catálogo no incluye series, tiempos, descansos ni prescripciones personales. La rutina editorial y sus indicaciones específicas se mantienen por separado en `src/content/routine-seeds.ts`; no interpretar las descripciones del catálogo como una recomendación para un usuario particular.
 
 ## Recursos visuales
 

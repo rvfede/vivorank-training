@@ -1,4 +1,4 @@
-import type { CatalogExercise, Routine } from '../../domain/model'
+import type { CatalogExercise, ExerciseObjective, Routine } from '../../domain/model'
 
 export interface RoutineRepository {
   list(): Promise<Routine[]>
@@ -65,12 +65,19 @@ export interface MetaRepository {
 export interface CatalogSeedExercise {
   readonly id: string
   readonly seedNames: { readonly es: string; readonly en: string }
+  readonly description?: { readonly es: string; readonly en: string }
+  readonly objectives?: readonly ExerciseObjective[]
 }
 
 export interface CatalogSeedMigration {
   readonly fromRevision: string
   readonly toRevision: string
+  /** Adds newly introduced exercises when they do not already exist. */
   readonly exerciseIds: readonly string[]
+  /** Fills descriptions on existing exercises without restoring deleted catalog entries. */
+  readonly descriptionExerciseIds?: readonly string[]
+  /** Fills objectives on existing exercises without restoring deleted catalog entries. */
+  readonly objectiveExerciseIds?: readonly string[]
 }
 
 export interface CatalogSeedRepository {

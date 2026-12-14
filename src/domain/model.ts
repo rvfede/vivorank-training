@@ -1,3 +1,5 @@
+import type { ExerciseObjective } from './exercise-objectives'
+export type { ExerciseObjective } from './exercise-objectives'
 export type ExerciseLocale = 'es' | 'en'
 export const INITIAL_PREPARATION_SECONDS = 10
 
@@ -19,6 +21,7 @@ export type CatalogExercise =
       readonly customName?: string
       readonly imageId?: string
       readonly description?: LocalizedExerciseDescription
+      readonly objectives?: readonly ExerciseObjective[]
     }
   | {
       readonly id: string
@@ -26,6 +29,7 @@ export type CatalogExercise =
       readonly customName: string
       readonly imageId?: string
       readonly description?: LocalizedExerciseDescription
+      readonly objectives?: readonly ExerciseObjective[]
     }
 
 export interface RoutineEntry {

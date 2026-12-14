@@ -1,5 +1,5 @@
 import { DomainValidationError, validateCatalogExercise } from '../../domain/validation'
-import type { CatalogExercise, LocalizedExerciseDescription } from '../../domain/model'
+import type { CatalogExercise, ExerciseObjective, LocalizedExerciseDescription } from '../../domain/model'
 import type { ExerciseRepository } from '../ports/repositories'
 import type { IdGenerator } from '../ports/id-generator'
 
@@ -8,12 +8,14 @@ export async function createCustomExercise(
   ids: IdGenerator,
   customName: string,
   description?: LocalizedExerciseDescription,
+  objectives?: readonly ExerciseObjective[],
 ): Promise<CatalogExercise> {
   const exercise: CatalogExercise = {
     id: ids.createId(),
     source: 'custom',
     customName,
     ...(description === undefined ? {} : { description }),
+    ...(objectives === undefined ? {} : { objectives: [...objectives] }),
   }
   const issues = validateCatalogExercise(exercise)
   if (issues.length > 0) throw new DomainValidationError(issues)

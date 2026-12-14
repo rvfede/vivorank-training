@@ -11,7 +11,12 @@ import { routineSeeds } from '../content/routine-seeds'
 type BootstrapState = { readonly ready: true } | { readonly ready: false; readonly error: boolean }
 type ExerciseSeedManifest = {
   readonly catalogVersion: string
-  readonly exercises: readonly { readonly id: string; readonly name: { readonly es: string; readonly en: string } }[]
+  readonly exercises: readonly {
+    readonly id: string
+    readonly name: { readonly es: string; readonly en: string }
+    readonly description: { readonly es: string; readonly en: string }
+    readonly objectives: readonly import('../domain/exercise-objectives').ExerciseObjective[]
+  }[]
   readonly migrations?: readonly CatalogSeedMigration[]
 }
 
@@ -34,7 +39,7 @@ export function PersistenceGate({ children }: { readonly children: ReactNode }) 
       const seedManifest = await loadExerciseSeedManifest()
       await initializeCatalogIfNeeded(
         repositories.catalogSeed,
-        seedManifest.exercises.map(({ id, name }) => ({ id, seedNames: name })),
+        seedManifest.exercises.map(({ id, name, description, objectives }) => ({ id, seedNames: name, description, objectives })),
         seedManifest.catalogVersion,
         seedManifest.migrations,
       )
