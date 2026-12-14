@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createTrainingSession, summarizeCompletedSession } from '../../domain/session'
+import { completeCurrentPhase, createTrainingSession, summarizeCompletedSession } from '../../domain/session'
 import type { RoutineEntry, TrainingSession } from '../../domain/model'
 import { SessionClock, type SessionClockPort, type WorkoutCue } from './session-clock'
 
