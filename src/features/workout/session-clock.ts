@@ -10,7 +10,7 @@ import {
 } from '../../domain/session'
 import type { TrainingSession, WorkoutPhase } from '../../domain/model'
 
-export type WorkoutCue = 'work-start' | 'work-end' | 'routine-end' | 'tick'
+export type WorkoutCue = 'work-start' | 'work-end' | 'whistle' | 'routine-end' | 'tick'
 
 export interface SessionClockPort {
   monotonicNow(): number
@@ -112,8 +112,9 @@ export class SessionClock {
   next(): void {
     if (this.session.state !== 'running' && this.session.state !== 'paused') return
     this.clearScheduled()
+    const previousPhase = getCurrentPhase(this.session)
     this.session = skipToNextPhase(this.session)
-    this.anchorAfterManualMove()
+    this.anchorAfterManualMove(previousPhase)
     this.notify()
   }
 
@@ -274,11 +275,15 @@ export class SessionClock {
   }
 
   private emitTransitionCues(previous: WorkoutPhase | undefined, next: WorkoutPhase): void {
-    if (previous?.kind === 'work') this.emitCue('work-end')
-    if (next.kind === 'work') this.emitCue('work-start')
+    if (previous?.kind === 'work') {
+      this.emitCue(isRestPhase(next) ? 'whistle' : 'work-end')
+    }
+    if (next.kind === 'work') {
+      this.emitCue(isRestPhase(previous) || previous?.kind === 'preparation' ? 'whistle' : 'work-start')
+    }
   }
 
-  private anchorAfterManualMove(): void {
+  private anchorAfterManualMove(previousPhase?: WorkoutPhase): void {
     const currentPhase = getCurrentPhase(this.session)
     if (this.session.state === 'completed') {
       const now = this.port.monotonicNow()
@@ -288,7 +293,13 @@ export class SessionClock {
       return
     }
 
-    if (this.session.state === 'running' && currentPhase?.kind === 'work') this.emitCue('work-start')
+    if (this.session.state === 'running' && currentPhase) {
+      if (currentPhase.kind === 'work') {
+        this.emitCue(isRestPhase(previousPhase) || previousPhase?.kind === 'preparation' ? 'whistle' : 'work-start')
+      } else if (previousPhase?.kind === 'work' && isRestPhase(currentPhase)) {
+        this.emitCue('whistle')
+      }
+    }
     this.lastTickSecond = 0
     if (this.session.state === 'running') {
       const now = this.port.monotonicNow()
@@ -321,6 +332,10 @@ export class SessionClock {
   private notify(): void {
     this.listeners.forEach((listener) => listener())
   }
+}
+
+function isRestPhase(phase: WorkoutPhase | undefined): boolean {
+  return phase?.kind === 'set-rest' || phase?.kind === 'exercise-rest'
 }
 
 function elapsedWholeSeconds(session: TrainingSession, remainingMs: number): number {

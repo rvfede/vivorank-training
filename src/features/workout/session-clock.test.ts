@@ -79,7 +79,7 @@ describe('SessionClock', () => {
     expect(cues).toEqual([])
     expect(clock.snapshot().remainingMs).toBe(10_000)
     port.advanceBy(13_000)
-    expect(cues[0]).toBe('work-start')
+    expect(cues[0]).toBe('whistle')
     expect(clock.snapshot().session.currentPhaseIndex).toBe(3)
     expect(clock.snapshot().remainingMs).toBe(2_000)
     clock.dispose()
@@ -241,7 +241,7 @@ describe('SessionClock', () => {
     clock.start()
     port.advanceBy(15_000)
     expect(cues).toEqual([
-      'work-start', 'tick', 'work-end', 'work-start', 'tick', 'work-end', 'routine-end',
+      'whistle', 'tick', 'whistle', 'whistle', 'tick', 'work-end', 'routine-end',
     ])
     clock.dispose()
   })

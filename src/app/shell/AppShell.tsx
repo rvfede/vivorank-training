@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { canOfferAppUpdate } from '../update-safety'
 import type { Locale } from '../locale'
+import { AppInstallPrompt } from './AppInstallPrompt'
 import { useRoutineDrafts } from '../RoutineDraftProvider'
 import { useSettings } from '../SettingsProvider'
 import { hasActiveWorkout, useWorkoutSession } from '../../features/workout/WorkoutSessionProvider'
@@ -154,6 +155,7 @@ export function AppShell({ locale }: AppShellProps) {
           <span>{text.updateReady}</span>
           <button className="button button-secondary button-small" type="button" onClick={() => void updateServiceWorker()}>{text.updateAction}</button>
         </div>}
+        <AppInstallPrompt locale={locale} suppressed={Boolean(activeWorkout) || location.pathname === '/preferences'} />
         <Outlet />
       </main>
       <footer className="site-footer">

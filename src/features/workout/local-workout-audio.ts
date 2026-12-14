@@ -27,6 +27,17 @@ export class LocalWorkoutAudio {
     const context = this.context
     if (!context || context.state !== 'running') return
 
+    if (cue === 'whistle') {
+      const at = Math.max(context.currentTime, this.nextToneAt)
+      try {
+        playWhistle(context, at)
+        this.nextToneAt = at + 0.35
+      } catch {
+        // Failure to create a tone must never stop or delay the session clock.
+      }
+      return
+    }
+
     const notes = notesForCue(cue)
     let at = Math.max(context.currentTime, this.nextToneAt)
     try {
@@ -46,6 +57,28 @@ export class LocalWorkoutAudio {
     if (context && context.state !== 'closed') {
       try { await context.close() } catch { /* Closing audio is best effort. */ }
     }
+  }
+}
+
+function playWhistle(context: AudioContext, startAt: number): void {
+  const components = [
+    { frequency: 2_300, gain: 0.035, type: 'square' as OscillatorType },
+    { frequency: 3_100, gain: 0.022, type: 'sine' as OscillatorType },
+  ] as const
+
+  for (const component of components) {
+    const oscillator = context.createOscillator()
+    const gain = context.createGain()
+    oscillator.type = component.type
+    oscillator.frequency.setValueAtTime(component.frequency, startAt)
+    gain.gain.setValueAtTime(0.0001, startAt)
+    gain.gain.exponentialRampToValueAtTime(component.gain, startAt + 0.008)
+    gain.gain.setValueAtTime(component.gain, startAt + 0.27)
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.33)
+    oscillator.connect(gain)
+    gain.connect(context.destination)
+    oscillator.start(startAt)
+    oscillator.stop(startAt + 0.35)
   }
 }
 

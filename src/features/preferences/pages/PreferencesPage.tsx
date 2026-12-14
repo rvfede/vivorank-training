@@ -27,6 +27,7 @@ export function PreferencesPage({ locale }: { readonly locale: Locale }) {
         limited: 'El audio y la pantalla despierta dependen del navegador. Si el audio o el bloqueo no están disponibles, el entrenamiento visual continúa. Al bloquear la pantalla o dejar la app en segundo plano, el temporizador puede suspenderse; al volver se ajusta el tiempo, sin garantía de audio continuo.',
         installTitle: 'Instalar en este dispositivo', androidTitle: 'Android', android: 'En el menú del navegador, elige «Instalar aplicación» o «Añadir a pantalla de inicio». El nombre depende del navegador.',
         iosTitle: 'iPhone o iPad', ios: 'En Safari, abre Compartir y elige «Añadir a pantalla de inicio».',
+        desktopTitle: 'Ordenador', desktop: 'En Chrome o Edge, selecciona el icono Instalar de la barra de direcciones o elige «Instalar VivoRank Training» en el menú.',
         saveError: 'No se pudo guardar la preferencia. El valor anterior sigue vigente.', saving: 'Guardando…', spanish: 'Español', english: 'English',
       }
     : {
@@ -39,6 +40,7 @@ export function PreferencesPage({ locale }: { readonly locale: Locale }) {
         limited: 'Audio and screen wake depend on browser support. The visual workout continues if sound or screen wake is unavailable. When the screen is locked or the app is in the background, the timer may be suspended; the time is reconciled on return, with no guarantee of continuous audio.',
         installTitle: 'Install on this device', androidTitle: 'Android', android: 'Open the browser menu and choose “Install app” or “Add to Home screen”. The wording depends on the browser.',
         iosTitle: 'iPhone or iPad', ios: 'In Safari, open Share and choose “Add to Home Screen”.',
+        desktopTitle: 'Desktop', desktop: 'In Chrome or Edge, select the install icon in the address bar or choose “Install VivoRank Training” from the menu.',
         saveError: 'The preference could not be saved. The previous value is still active.', saving: 'Saving…', spanish: 'Español', english: 'English',
       }
 
@@ -61,6 +63,7 @@ export function PreferencesPage({ locale }: { readonly locale: Locale }) {
         <div className="install-instructions">
           <section><h2>{text.androidTitle}</h2><p>{text.android}</p></section>
           <section><h2>{text.iosTitle}</h2><p>{text.ios}</p></section>
+          <section><h2>{text.desktopTitle}</h2><p>{text.desktop}</p></section>
         </div>
       </aside>
       {savingKey && <p className="visually-hidden" role="status">{text.saving}</p>}

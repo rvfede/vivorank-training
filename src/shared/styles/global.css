@@ -252,9 +252,35 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .switch-wrap input:disabled { cursor: progress; }
 .storage-info { margin-top: 1.2rem; padding: 1.2rem; }
 .storage-info p:not(.eyebrow) { margin: .4rem 0 0; font-size: .86rem; line-height: 1.55; }
-.install-instructions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.install-instructions { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
 .install-instructions h2 { margin: .7rem 0 0; font-size: .95rem; }
 .install-instructions p { max-width: 36rem; }
+.install-prompt {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 1.2rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid #46532b;
+  border-radius: 1.2rem;
+  background: radial-gradient(ellipse at 4% 50%, #c8ff0018, transparent 22rem), linear-gradient(125deg, #202619, #191c21 72%);
+  box-shadow: 0 16px 38px #0003, inset 0 1px #ffffff0a;
+}
+.install-prompt-icon { width: 3.1rem; height: 3.1rem; display: grid; place-items: center; border: 1px solid #536c25; border-radius: 1rem; background: linear-gradient(145deg, #303d1b, #202719); color: var(--color-primary); box-shadow: inset 0 1px #ffffff12; }
+.install-prompt-icon svg { width: 1.8rem; height: 1.8rem; }
+.install-prompt-copy { min-width: 0; }
+.install-prompt-copy .eyebrow { margin-bottom: .22rem; font-size: .65rem; }
+.install-prompt-title { margin: 0; font-size: clamp(1rem, 2vw, 1.2rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.25; }
+.install-prompt-copy > p:last-of-type { max-width: 44rem; margin: .3rem 0 0; color: var(--color-text-muted); font-size: .84rem; line-height: 1.5; }
+.install-prompt-actions { display: flex; min-width: 10.5rem; flex-direction: column; align-items: stretch; gap: .2rem; }
+.install-prompt-actions .button-primary { white-space: nowrap; }
+.install-prompt-actions .button-quiet { min-height: 38px; font-size: .8rem; }
+.install-prompt-steps { margin-top: .85rem; padding-top: .8rem; border-top: 1px solid #ffffff18; }
+.install-prompt-steps[hidden] { display: none; }
+.install-prompt-steps-title { margin: 0 0 .35rem; font-size: .8rem; font-weight: 750; }
+.install-prompt-steps ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1.4rem; margin: 0; padding-left: 1.1rem; color: var(--color-text-muted); font-size: .78rem; line-height: 1.5; }
 
 .inline-error, .storage-banner { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 0 0 1rem; padding: .9rem 1rem; border: 1px solid #71373b; border-radius: .85rem; background: #2a191d; color: #ffd5d5; font-size: .88rem; }
 .inline-error p { margin: .45rem 0 0; }
@@ -304,6 +330,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .exercise-image-editor { width: min(100%, 20rem); }
   .sticky-editor-actions { margin-inline: -.25rem; }
   .footer-stage { flex-basis: 100%; }
+  .install-prompt { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .install-prompt-actions { grid-column: 2; min-width: 0; flex-direction: row; align-items: center; }
 }
 @media (max-width: 420px) {
   .app-shell { padding-inline: max(.8rem, env(safe-area-inset-left)) max(.8rem, env(safe-area-inset-right)); }
@@ -314,6 +342,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .exercise-row .button { padding-inline: .65rem; }
   .preference-card { padding: .9rem; }
   .install-instructions { grid-template-columns: 1fr; gap: .5rem; }
+  .install-prompt { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: .9rem; }
+  .install-prompt-actions { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .35rem; }
+  .install-prompt-actions .button-primary { width: 100%; }
+  .install-prompt-steps ol { grid-template-columns: 1fr; }
   .form-actions { justify-content: stretch; }
   .form-actions .button { flex: 1; }
 }
