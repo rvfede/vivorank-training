@@ -55,10 +55,21 @@ export function createRoutineSnapshot(
         ? {}
         : { imageSnapshot: cloneImageSnapshot(imageSnapshots.get(catalogExercise.imageId)!) }),
     }
+    const instructions = {
+      es: catalogExercise.description === undefined
+        ? entry.instructions?.es.trim() ?? ''
+        : catalogExercise.description.es.trim(),
+      en: catalogExercise.description === undefined
+        ? entry.instructions?.en.trim() ?? ''
+        : catalogExercise.description.en.trim(),
+    }
+    const hasInstructions = instructions.es.length > 0 || instructions.en.length > 0
+    const hasExerciseDescription = catalogExercise.description !== undefined
     return {
       ...entry,
+      ...(hasInstructions || hasExerciseDescription ? { instructions } : {}),
       exercise,
-      ...(entry.instructions === undefined ? {} : { localizedInstructions: entry.instructions[locale] }),
+      ...(instructions[locale] ? { localizedInstructions: instructions[locale] } : {}),
     }
   })
 

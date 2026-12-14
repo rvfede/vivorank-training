@@ -6,6 +6,11 @@ export interface LocalizedExerciseNames {
   readonly en: string
 }
 
+export interface LocalizedExerciseDescription {
+  readonly es: string
+  readonly en: string
+}
+
 export type CatalogExercise =
   | {
       readonly id: string
@@ -13,12 +18,14 @@ export type CatalogExercise =
       readonly seedNames: LocalizedExerciseNames
       readonly customName?: string
       readonly imageId?: string
+      readonly description?: LocalizedExerciseDescription
     }
   | {
       readonly id: string
       readonly source: 'custom'
       readonly customName: string
       readonly imageId?: string
+      readonly description?: LocalizedExerciseDescription
     }
 
 export interface RoutineEntry {

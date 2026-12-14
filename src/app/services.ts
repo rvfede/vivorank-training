@@ -17,7 +17,7 @@ import { duplicateRoutine } from '../application/routines/duplicate-routine'
 import { getRoutine } from '../application/routines/get-routine'
 import { listRoutines } from '../application/routines/list-routines'
 import { saveRoutine } from '../application/routines/save-routine'
-import type { CatalogExercise, Routine } from '../domain/model'
+import type { CatalogExercise, LocalizedExerciseDescription, Routine } from '../domain/model'
 import type { PreferenceKey, PreferenceValues } from '../application/ports/repositories'
 
 const ids = new CryptoIdGenerator()
@@ -35,8 +35,8 @@ export const copyRoutine = (id: string, copyLabel: string) =>
 
 export const loadExercises = () => listExercises(repositories.exercises)
 export const loadExercise = (id: string) => getExercise(repositories.exercises, id)
-export const makeCustomExercise = (name: string) =>
-  createCustomExercise(repositories.exercises, ids, name)
+export const makeCustomExercise = (name: string, description?: LocalizedExerciseDescription) =>
+  createCustomExercise(repositories.exercises, ids, name, description)
 export const saveCatalogExercise = (exercise: CatalogExercise) =>
   saveExercise(repositories.exercises, exercise)
 export const removeCatalogExercise = (id: string) => deleteExercise(repositories.exercises, id)

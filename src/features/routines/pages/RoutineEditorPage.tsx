@@ -207,6 +207,9 @@ export function RoutineEditorPage({ locale, mode }: RoutineEditorPageProps) {
             {orderedEntries.map((entry, index) => {
               const exercise = catalog.find((item) => item.id === entry.exerciseId)
               const name = exercise ? displayExerciseName(exercise, locale) : locale === 'es' ? 'Ejercicio no disponible' : 'Exercise unavailable'
+              const instructions = exercise?.description === undefined
+                ? entry.instructions?.[locale].trim()
+                : exercise.description[locale].trim()
               return (
                 <li className="entry-card" key={entry.id}>
                   <div className="entry-card-heading">
@@ -217,6 +220,7 @@ export function RoutineEditorPage({ locale, mode }: RoutineEditorPageProps) {
                       <button className="icon-button" type="button" aria-label={`${text.down}: ${name}`} disabled={index === orderedEntries.length - 1} onClick={() => moveEntry(entry.id, 1)}>↓</button>
                     </div>
                   </div>
+                  {instructions && <p className="entry-instructions">{instructions}</p>}
                   <div className="entry-config-grid">
                     <NumberField label={text.work} value={entry.workSeconds} minimum={1} unit={text.seconds} describedBy={error === 'invalid' ? 'routine-validation-error' : undefined} onChange={(value) => updateEntry(entry.id, 'workSeconds', value)} />
                     <NumberField label={text.sets} value={entry.setCount} minimum={1} unit="×" describedBy={error === 'invalid' ? 'routine-validation-error' : undefined} onChange={(value) => updateEntry(entry.id, 'setCount', value)} />

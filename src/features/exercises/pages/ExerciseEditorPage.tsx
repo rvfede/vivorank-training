@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import type { CatalogExercise } from '../../../domain/model'
+import type { CatalogExercise, LocalizedExerciseDescription } from '../../../domain/model'
 import { displayExerciseName } from '../../../domain/exercise'
 import type { Locale } from '../../../app/locale'
 import { useRoutineDrafts } from '../../../app/RoutineDraftProvider'
 import {
   loadExercise,
   loadExerciseImage,
+  loadRoutines,
   makeCustomExercise,
   removeCatalogExerciseImage,
   saveCatalogExercise,
@@ -28,6 +29,8 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
   const [exercise, setExercise] = useState<CatalogExercise | null>(null)
   const [name, setName] = useState('')
   const [savedName, setSavedName] = useState('')
+  const [description, setDescription] = useState<LocalizedExerciseDescription>({ es: '', en: '' })
+  const [savedDescription, setSavedDescription] = useState<LocalizedExerciseDescription>({ es: '', en: '' })
   const [imageUrl, setImageUrl] = useState<string | undefined>()
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [removeImage, setRemoveImage] = useState(false)
@@ -43,10 +46,23 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
         const current = mode === 'edit' ? await loadExercise(exerciseId) : undefined
         if (mode === 'edit' && !current) throw new Error('Exercise not found')
         if (!active) return
+        const savedRoutines = current && current.description === undefined ? await loadRoutines().catch(() => []) : []
+        if (!active) return
+        const routineDescriptions = savedRoutines.flatMap((routine) =>
+          routine.entries
+            .filter((entry) => entry.exerciseId === current?.id && entry.instructions !== undefined)
+            .map((entry) => entry.instructions!),
+        )
         setExercise(current ?? null)
         const initialName = current ? displayExerciseName(current, locale) : ''
+        const initialDescription = current?.description ?? {
+          es: routineDescriptions.find((item) => item.es.trim())?.es ?? '',
+          en: routineDescriptions.find((item) => item.en.trim())?.en ?? '',
+        }
         setName(initialName)
         setSavedName(initialName)
+        setDescription(initialDescription)
+        setSavedDescription(initialDescription)
         setImageUrl(current ? exerciseIllustrations[current.id] : undefined)
         setHasSavedImage(false)
         if (current) {
@@ -81,7 +97,7 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
     return () => URL.revokeObjectURL(objectUrl)
   }, [imageFile])
 
-  const dirty = imageFile !== null || removeImage || name !== savedName
+  const dirty = imageFile !== null || removeImage || name !== savedName || JSON.stringify(description) !== JSON.stringify(savedDescription)
   const previewUrl = removeImage ? undefined : selectedFileUrl ?? imageUrl
 
   useEffect(() => {
@@ -102,22 +118,25 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
       return
     }
     try {
+      const cleanDescription = { es: description.es.trim(), en: description.en.trim() }
+      const descriptionForSave = cleanDescription
       let nextExercise: CatalogExercise
       if (mode === 'new') {
         if (!exercise) {
-          nextExercise = await makeCustomExercise(cleanName)
+          nextExercise = await makeCustomExercise(cleanName, descriptionForSave)
           setExercise(nextExercise)
         } else {
-          nextExercise = { ...exercise, customName: cleanName }
-          if (cleanName !== savedName) await saveCatalogExercise(nextExercise)
+          nextExercise = { ...exercise, customName: cleanName, description: descriptionForSave }
+          if (JSON.stringify(nextExercise) !== JSON.stringify(exercise)) await saveCatalogExercise(nextExercise)
         }
       } else {
         if (!exercise) return
         const wasUnrenamedSeed = exercise.source === 'seed' && exercise.customName === undefined
         const originalSeedName = displayExerciseName(exercise, locale)
-        nextExercise = exercise.source === 'seed'
+        const renamedExercise = exercise.source === 'seed'
           ? { ...exercise, customName: wasUnrenamedSeed && cleanName === originalSeedName ? undefined : cleanName }
           : { ...exercise, customName: cleanName }
+        nextExercise = { ...renamedExercise, description: descriptionForSave }
         await saveCatalogExercise(nextExercise)
       }
 
@@ -126,6 +145,7 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
 
       setExercise(nextExercise)
       setSavedName(cleanName)
+      setSavedDescription(description)
       setImageFile(null)
       setRemoveImage(false)
       setError(null)
@@ -147,7 +167,7 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
   const text = locale === 'es'
     ? {
         titleNew: 'Nuevo ejercicio', titleEdit: 'Editar ejercicio', intro: 'Dale un nombre claro. Puedes añadir una imagen propia o usar la ilustración predeterminada si está disponible.',
-        name: 'Nombre del ejercicio', placeholder: 'Escribe un nombre', image: 'Imagen opcional', choose: 'Elegir imagen',
+        name: 'Nombre del ejercicio', placeholder: 'Escribe un nombre', description: 'Descripción del ejercicio', descriptionPlaceholder: 'Describe cómo realizarlo y qué tener en cuenta.', image: 'Imagen opcional', choose: 'Elegir imagen',
         replace: 'Cambiar imagen', remove: 'Quitar imagen', formats: 'JPEG, PNG o WebP · máximo 10 MiB',
         cancel: 'Cancelar', save: 'Guardar ejercicio', loading: 'Cargando ejercicio…',
         loadError: 'No se pudo abrir el ejercicio desde el almacenamiento local.', nameError: 'Escribe un nombre para continuar.',
@@ -156,7 +176,7 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
       }
     : {
         titleNew: 'New exercise', titleEdit: 'Edit exercise', intro: 'Give it a clear name. Add your own image or use a default illustration if available.',
-        name: 'Exercise name', placeholder: 'Enter a name', image: 'Optional image', choose: 'Choose image',
+        name: 'Exercise name', placeholder: 'Enter a name', description: 'Exercise description', descriptionPlaceholder: 'Describe how to perform it and any key cues.', image: 'Optional image', choose: 'Choose image',
         replace: 'Change image', remove: 'Remove image', formats: 'JPEG, PNG, or WebP · up to 10 MiB',
         cancel: 'Cancel', save: 'Save exercise', loading: 'Loading exercise…',
         loadError: 'This exercise could not be opened from local storage.', nameError: 'Enter a name to continue.',
@@ -174,6 +194,8 @@ export function ExerciseEditorPage({ locale, mode }: ExerciseEditorPageProps) {
           <div className="exercise-form-card">
             <label className="field-label" htmlFor="exercise-name">{text.name}</label>
             <input id="exercise-name" className="text-input" autoComplete="off" required aria-invalid={error === 'name'} aria-describedby={error === 'name' ? 'exercise-name-error' : undefined} value={name} placeholder={text.placeholder} onChange={(event) => { setName(event.currentTarget.value); setError(null) }} />
+            <label className="field-label exercise-description-label" htmlFor="exercise-description">{text.description}</label>
+            <textarea id="exercise-description" className="text-input textarea-input" maxLength={1000} value={description[locale]} placeholder={text.descriptionPlaceholder} onChange={(event) => { setDescription((current) => ({ ...current, [locale]: event.currentTarget.value })); setError(null) }} />
             <fieldset className="image-fieldset" aria-invalid={error === 'image'} aria-describedby={error === 'image' ? 'exercise-image-error' : undefined}><legend>{text.image}</legend><p className="muted">{text.formats}</p>
               <label className="button button-secondary file-button">{hasSavedImage || imageFile ? text.replace : text.choose}<input type="file" accept="image/jpeg,image/png,image/webp" aria-describedby={error === 'image' ? 'exercise-image-error' : undefined} onChange={(event) => onSelectImage(event.currentTarget.files?.[0])} /></label>
               {(hasSavedImage || imageFile) && <button className="button button-danger-quiet" type="button" onClick={() => { setImageFile(null); setRemoveImage(true); setError(null) }}>{text.remove}</button>}
