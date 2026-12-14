@@ -124,12 +124,13 @@ La biblioteca es personal y local, con un conjunto inicial básico. No incluye c
 
 ### 4.1. Secuencia de fases
 
-1. Primera serie del primer ejercicio, inmediatamente al iniciar la rutina, sin cuenta regresiva previa.
-2. Descanso entre series, si todavía quedan series de ese ejercicio y el descanso es mayor que cero.
-3. Siguiente serie del mismo ejercicio; repetir hasta completarlas todas.
-4. Descanso entre ejercicios, si existe un ejercicio siguiente y el descanso es mayor que cero.
-5. Primera serie del siguiente ejercicio y repetición del proceso.
-6. Finalización al terminar la última serie del último ejercicio.
+1. Preparación inicial de 10 s: muestra el primer ejercicio y sus indicaciones; el usuario puede comenzar antes.
+2. Primera serie del primer ejercicio.
+3. Descanso entre series, si todavía quedan series de ese ejercicio y el descanso es mayor que cero.
+4. Siguiente serie del mismo ejercicio; repetir hasta completarlas todas.
+5. Descanso entre ejercicios, si existe un ejercicio siguiente y el descanso es mayor que cero.
+6. Primera serie del siguiente ejercicio y repetición del proceso.
+7. Finalización al terminar la última serie del último ejercicio.
 
 Reglas:
 
@@ -138,6 +139,7 @@ Reglas:
 - No existe descanso después del último ejercicio de la rutina.
 - Las fases de duración cero se omiten sin intervención del usuario.
 - Un ejercicio con una única serie no genera descanso entre series.
+- La preparación inicial se suma a la duración estimada y no cuenta como trabajo omitido si se salta.
 - La rutina se ejecuta una sola vez y en el orden establecido. La repetición automática del circuito completo no está incluida en el MVP.
 - La transición entre fases es automática.
 
@@ -149,7 +151,7 @@ Para cada ejercicio:
 
 `tiempo de descanso entre series = descanso entre series × (cantidad de series − 1)`
 
-La duración de la rutina es la suma del trabajo, los descansos entre series y los descansos posteriores de todos los ejercicios excepto el último. Las pausas voluntarias no forman parte de la duración estimada.
+La duración de la rutina es la suma del trabajo, los descansos entre series, los descansos posteriores de todos los ejercicios excepto el último y 10 s de preparación inicial cuando la rutina tiene ejercicios. Las pausas voluntarias no forman parte de la duración estimada.
 
 Ejemplo ilustrativo:
 
@@ -163,7 +165,7 @@ Ejemplo ilustrativo:
 - Trabajo: 380 s (6:20).
 - Descanso entre series: 170 s (2:50).
 - Descanso entre ejercicios: 120 s (2:00).
-- Duración estimada: **670 s (11:10)**.
+- Duración estimada, incluida la preparación: **680 s (11:20)**.
 
 ## 5. Ejecución del entrenamiento
 
@@ -171,6 +173,7 @@ Ejemplo ilustrativo:
 
 | Estado | Comportamiento |
 | --- | --- |
+| Preparación | Muestra el primer ejercicio y sus indicaciones durante 10 s; permite comenzar antes. |
 | Ejercicio | Cuenta regresiva de la serie actual; identifica ejercicio y número de serie. |
 | Descanso entre series | Cuenta regresiva del descanso; identifica la próxima serie del mismo ejercicio. |
 | Descanso entre ejercicios | Cuenta regresiva del descanso; muestra el siguiente ejercicio. |
@@ -183,7 +186,7 @@ Cancelar una sesión es una acción que termina la ejecución sin presentarla co
 
 | ID | Acción | Comportamiento |
 | --- | --- | --- |
-| RF-11 | Iniciar | Valida la rutina, crea la sesión e inicia inmediatamente la primera serie del primer ejercicio. |
+| RF-11 | Iniciar | Valida la rutina, crea la sesión y muestra 10 s de preparación antes de la primera serie. |
 | RF-12 | Pausar | Congela el tiempo restante de la fase actual y detiene las transiciones automáticas. |
 | RF-13 | Reanudar | Continúa desde la fase y el tiempo restante; no reinicia la serie ni la rutina. |
 | RF-14 | Siguiente fase | Omite el tiempo restante de la fase actual y pasa a la siguiente fase válida. |
@@ -198,6 +201,7 @@ Al adelantar o retroceder mientras la sesión está pausada, se mantiene la paus
 - Nombre de la rutina.
 - Nombre e imagen del ejercicio actual, cuando exista.
 - Tipo de fase: ejercicio o descanso.
+- Indicaciones del ejercicio actual, cuando estén definidas.
 - Tiempo restante de la fase en formato legible, con dígitos grandes.
 - Número de serie actual respecto del total del ejercicio.
 - Posición del ejercicio dentro de la rutina.
@@ -324,7 +328,7 @@ No se define un roadmap de versiones posteriores. Cualquier ampliación se evalu
 | ID | Escenario | Resultado esperado |
 | --- | --- | --- |
 | CA-01 | Crear una rutina con varios ejercicios de tiempos y cantidades diferentes. | Se guarda y aparece en el listado; la duración estimada es correcta. |
-| CA-02 | Ejecutar la rutina de ejemplo de la sección 4 sin pausas. | Se generan 16 series, 12 descansos entre series, 3 descansos entre ejercicios; la duración planificada es 11:10. |
+| CA-02 | Ejecutar la rutina de ejemplo de la sección 4 sin pausas. | Se generan 16 series, 12 descansos entre series, 3 descansos entre ejercicios y una preparación inicial de 10 s; la duración planificada es 11:20. |
 | CA-03 | Ejecutar un ejercicio de una serie con descanso configurado entre series. | No se crea descanso entre series. |
 | CA-04 | Configurar descansos de 0 segundos. | Se omiten las fases de descanso correspondientes. |
 | CA-05 | Completar el último ejercicio con descanso posterior configurado. | La sesión finaliza sin ejecutar ese descanso. |
@@ -341,7 +345,7 @@ No se define un roadmap de versiones posteriores. Cualquier ampliación se evalu
 | CA-16 | Crear un ejercicio en el catálogo y usarlo en dos rutinas con tiempos distintos. | Ambas referencian el ejercicio; editar los tiempos de una no modifica la otra. |
 | CA-17 | Cambiar nombre e imagen de un ejercicio del catálogo. | Las rutinas que lo referencian muestran los datos actualizados; una sesión ya iniciada conserva su instantánea. |
 | CA-18 | Intentar eliminar un ejercicio referenciado; luego quitarlo de las rutinas y eliminarlo. | La primera eliminación se bloquea y explica; la segunda se permite previa confirmación. |
-| CA-19 | Iniciar una rutina válida. | Comienza la primera serie sin cuenta regresiva de preparación. |
+| CA-19 | Iniciar una rutina válida. | Muestra el primer ejercicio durante 10 s antes de la primera serie; el usuario puede comenzar antes. |
 | CA-20 | Cambiar entre español e inglés y reabrir offline. | Interfaz y mensajes en el idioma elegido; se conserva la preferencia y los nombres propios ingresados por el usuario. |
 | CA-21 | Regresar de segundo plano después de varias fases o con una pausa voluntaria activa. | Se reconcilia la fase si la sesión sigue disponible; no se emiten sonidos atrasados ni se altera el tiempo restante de una sesión pausada. |
 | CA-22 | Recargar o cerrar completamente la aplicación durante una sesión. | Se conservan los datos guardados; no se restaura automáticamente la sesión ni se declara completada. |

@@ -63,7 +63,7 @@ function makeSession(entries: readonly RoutineEntry[]): TrainingSession {
 }
 
 describe('SessionClock', () => {
-  it('starts the first work phase immediately and follows only valid phases', () => {
+  it('shows a ten-second preparation phase before work and follows only valid phases', () => {
     const session = makeSession([
       makeEntry('a', 0, { workSeconds: 2, setCount: 2, restBetweenSetsSeconds: 1, restAfterSeconds: 20 }),
       makeEntry('b', 1, { workSeconds: 3 }),
@@ -73,13 +73,14 @@ describe('SessionClock', () => {
     const clock = new SessionClock(session, port, (cue) => cues.push(cue))
 
     expect(clock.snapshot().session.phases.map((phase) => phase.kind)).toEqual([
-      'work', 'set-rest', 'work', 'exercise-rest', 'work',
+      'preparation', 'work', 'set-rest', 'work', 'exercise-rest', 'work',
     ])
     clock.start()
-    expect(cues).toEqual(['work-start'])
-    expect(clock.snapshot().remainingMs).toBe(2_000)
-    port.advanceBy(3_000)
-    expect(clock.snapshot().session.currentPhaseIndex).toBe(2)
+    expect(cues).toEqual([])
+    expect(clock.snapshot().remainingMs).toBe(10_000)
+    port.advanceBy(13_000)
+    expect(cues[0]).toBe('work-start')
+    expect(clock.snapshot().session.currentPhaseIndex).toBe(3)
     expect(clock.snapshot().remainingMs).toBe(2_000)
     clock.dispose()
   })
@@ -87,7 +88,8 @@ describe('SessionClock', () => {
   it('freezes remaining time and suppresses transitions and ticks during a voluntary pause', () => {
     const port = new FakeClock()
     const cues: WorkoutCue[] = []
-    const clock = new SessionClock(makeSession([makeEntry('a', 0, { workSeconds: 2 })]), port, (cue) => cues.push(cue))
+    const session = completeCurrentPhase(makeSession([makeEntry('a', 0, { workSeconds: 2 })]))
+    const clock = new SessionClock(session, port, (cue) => cues.push(cue))
     clock.start()
     port.advanceBy(800)
     clock.pause()
@@ -114,11 +116,12 @@ describe('SessionClock', () => {
     clock.next()
     expect(clock.snapshot().session.state).toBe('paused')
     expect(clock.snapshot().session.currentPhaseIndex).toBe(1)
-    expect(clock.snapshot().remainingMs).toBe(2_000)
+    expect(clock.snapshot().remainingMs).toBe(5_000)
     clock.previous()
     expect(clock.snapshot().session.state).toBe('paused')
     expect(clock.snapshot().session.currentPhaseIndex).toBe(0)
-    expect(clock.snapshot().remainingMs).toBe(5_000)
+    expect(clock.snapshot().remainingMs).toBe(10_000)
+    clock.next()
     clock.next()
     clock.next()
     clock.next()
@@ -131,9 +134,9 @@ describe('SessionClock', () => {
   it('reconciles multiple hidden phases without sounds and labels elapsed work unverified', () => {
     const port = new FakeClock()
     const cues: WorkoutCue[] = []
-    const session = makeSession([
+    const session = completeCurrentPhase(makeSession([
       makeEntry('a', 0, { workSeconds: 10, setCount: 2, restBetweenSetsSeconds: 5 }),
-    ])
+    ]))
     const clock = new SessionClock(session, port, (cue) => cues.push(cue))
     clock.start()
     port.advanceBy(4_000)
@@ -143,7 +146,7 @@ describe('SessionClock', () => {
     clock.show()
 
     const resumed = clock.snapshot()
-    expect(resumed.session.currentPhaseIndex).toBe(2)
+    expect(resumed.session.currentPhaseIndex).toBe(3)
     expect(resumed.remainingMs).toBe(3_000)
     expect(resumed.activeElapsedMs).toBe(22_000)
     expect(cues).toEqual(cuesBeforeHide)
@@ -151,14 +154,15 @@ describe('SessionClock', () => {
     expect(cues.slice(cuesBeforeHide.length)).toEqual(['tick'])
     port.advanceBy(2_000)
     const summary = summarizeCompletedSession(clock.snapshot().session)
-    expect(summary?.completedWorkPhaseIds).toEqual([session.phases[2]?.id])
-    expect(summary?.elapsedWorkPhaseIds).toEqual([session.phases[0]?.id])
+    expect(summary?.completedWorkPhaseIds).toEqual([session.phases[3]?.id])
+    expect(summary?.elapsedWorkPhaseIds).toEqual([session.phases[1]?.id])
     clock.dispose()
   })
 
   it('keeps a voluntary pause unchanged while hidden', () => {
     const port = new FakeClock()
-    const clock = new SessionClock(makeSession([makeEntry('a', 0, { workSeconds: 10 })]), port)
+    const session = completeCurrentPhase(makeSession([makeEntry('a', 0, { workSeconds: 10 })]))
+    const clock = new SessionClock(session, port)
     clock.start()
     port.advanceBy(4_000)
     clock.pause()
@@ -166,7 +170,7 @@ describe('SessionClock', () => {
     port.advanceWallBy(90_000)
     clock.show()
     expect(clock.snapshot()).toMatchObject({
-      session: { state: 'paused', currentPhaseIndex: 0 },
+      session: { state: 'paused', currentPhaseIndex: 1 },
       remainingMs: 6_000,
       activeElapsedMs: 4_000,
     })
@@ -213,12 +217,15 @@ describe('SessionClock', () => {
       }
     })
     clock.start()
-    port.advanceBy(60 * 60 * 1000)
+    port.advanceBy(60 * 60 * 1000 + 10_000)
 
-    const expectedTimes = Array.from({ length: 60 }, (_, index) => (index + 1) * 60_000)
+    const expectedTimes = [
+      10_000,
+      ...Array.from({ length: 60 }, (_, index) => (index + 1) * 60_000 + 10_000),
+    ]
     const maxAbsoluteErrorMs = Math.max(...transitionTimes.map((actual, index) => Math.abs(actual - (expectedTimes[index] ?? actual))))
     expect(clock.snapshot().session.state).toBe('completed')
-    expect(clock.snapshot().activeElapsedMs).toBe(60 * 60 * 1000)
+    expect(clock.snapshot().activeElapsedMs).toBe(60 * 60 * 1000 + 10_000)
     expect(transitionTimes).toEqual(expectedTimes)
     expect(maxAbsoluteErrorMs).toBe(0)
     expect(maxAbsoluteErrorMs).toBeLessThanOrEqual(500)
@@ -232,7 +239,7 @@ describe('SessionClock', () => {
       makeEntry('a', 0, { workSeconds: 2, setCount: 2, restBetweenSetsSeconds: 1 }),
     ]), port, (cue) => cues.push(cue))
     clock.start()
-    port.advanceBy(5_000)
+    port.advanceBy(15_000)
     expect(cues).toEqual([
       'work-start', 'tick', 'work-end', 'work-start', 'tick', 'work-end', 'routine-end',
     ])

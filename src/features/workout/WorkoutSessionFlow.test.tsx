@@ -67,12 +67,15 @@ describe('workout session flow', () => {
     services.persistPreference.mockResolvedValue(undefined)
   })
 
-  it('starts on the first work set, omits skipped work in the summary, repeats the snapshot and cancels', async () => {
+  it('shows preparation, omits skipped work in the summary, repeats the snapshot and cancels', async () => {
     renderWorkoutFlow()
     fireEvent.click(await screen.findByRole('button', { name: 'Iniciar rutina' }))
 
     expect(await screen.findByRole('button', { name: 'Pausar' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Sentadilla' })).toBeTruthy()
+    expect(screen.getByText('00:10')).toBeTruthy()
+    expect(screen.getByText('Prepárate para comenzar')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Comenzar ahora' }))
     expect(screen.getByText('00:30')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Siguiente fase/ }))
 

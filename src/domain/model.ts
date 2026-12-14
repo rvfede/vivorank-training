@@ -1,4 +1,5 @@
 export type ExerciseLocale = 'es' | 'en'
+export const INITIAL_PREPARATION_SECONDS = 10
 
 export interface LocalizedExerciseNames {
   readonly es: string
@@ -95,6 +96,10 @@ export interface WorkPhase extends WorkoutPhaseBase {
   readonly setCount: number
 }
 
+export interface PreparationPhase extends WorkoutPhaseBase {
+  readonly kind: 'preparation'
+}
+
 export interface SetRestPhase extends WorkoutPhaseBase {
   readonly kind: 'set-rest'
   /** The set that follows this rest. */
@@ -111,7 +116,7 @@ export interface ExerciseRestPhase extends WorkoutPhaseBase {
   readonly nextExercisePosition: number
 }
 
-export type WorkoutPhase = WorkPhase | SetRestPhase | ExerciseRestPhase
+export type WorkoutPhase = PreparationPhase | WorkPhase | SetRestPhase | ExerciseRestPhase
 
 export type SessionState = 'running' | 'paused' | 'completed' | 'cancelled'
 

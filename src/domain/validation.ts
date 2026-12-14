@@ -1,4 +1,4 @@
-import type { CatalogExercise, Routine, RoutineEntry } from './model'
+import { INITIAL_PREPARATION_SECONDS, type CatalogExercise, type Routine, type RoutineEntry } from './model'
 
 export type ValidationCode =
   | 'required'
@@ -189,7 +189,7 @@ function validateInteger(
 
 function getDurationOverflowIssue(routine: Routine): ValidationIssue | undefined {
   const orderedEntries = [...routine.entries].sort((left, right) => left.position - right.position)
-  let total = 0n
+  let total = orderedEntries.length > 0 ? BigInt(INITIAL_PREPARATION_SECONDS) : 0n
 
   for (const [index, entry] of orderedEntries.entries()) {
     if (

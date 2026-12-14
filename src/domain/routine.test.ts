@@ -122,8 +122,8 @@ describe('duración y construcción de fases', () => {
   ])
   const exampleCatalog = ['squats', 'pushups', 'plank', 'side-hops'].map((id) => seedExercise(id))
 
-  it('calcula 670 segundos para la rutina funcional de ejemplo', () => {
-    expect(calculateRoutineDurationSeconds(exampleRoutine)).toBe(670)
+  it('incluye diez segundos de preparación en la duración de la rutina', () => {
+    expect(calculateRoutineDurationSeconds(exampleRoutine)).toBe(680)
   })
 
   it('genera 16 series, 12 descansos entre series y 3 descansos entre ejercicios', () => {
@@ -137,8 +137,14 @@ describe('duración y construcción de fases', () => {
     expect(session.phases.filter((phase) => phase.kind === 'work')).toHaveLength(16)
     expect(session.phases.filter((phase) => phase.kind === 'set-rest')).toHaveLength(12)
     expect(session.phases.filter((phase) => phase.kind === 'exercise-rest')).toHaveLength(3)
-    expect(session.phases.reduce((total, phase) => total + phase.durationSeconds, 0)).toBe(670)
-    expect(session.phases[0]).toMatchObject({ kind: 'work', setNumber: 1, durationSeconds: 30 })
+    expect(session.phases.filter((phase) => phase.kind === 'preparation')).toHaveLength(1)
+    expect(session.phases.reduce((total, phase) => total + phase.durationSeconds, 0)).toBe(680)
+    expect(session.phases[0]).toMatchObject({ kind: 'preparation', durationSeconds: 10, exercise: { id: 'squats' } })
+    expect(session.phases.find((phase) => phase.kind === 'work')).toMatchObject({
+      kind: 'work',
+      setNumber: 1,
+      durationSeconds: 30,
+    })
     expect(session.phases.find((phase) => phase.kind === 'exercise-rest')).toMatchObject({
       entryId: 'squats',
       exercise: { id: 'squats' },
@@ -162,7 +168,7 @@ describe('duración y construcción de fases', () => {
       locale: 'en',
     })
 
-    expect(session.phases.map((phase) => phase.kind)).toEqual(['work'])
+    expect(session.phases.map((phase) => phase.kind)).toEqual(['preparation', 'work'])
   })
 
   it('omite descansos cero con varias series y ejercicios', () => {
@@ -177,7 +183,7 @@ describe('duración y construcción de fases', () => {
       locale: 'en',
     })
 
-    expect(session.phases.map((phase) => phase.kind)).toEqual(['work', 'work', 'work'])
+    expect(session.phases.map((phase) => phase.kind)).toEqual(['preparation', 'work', 'work', 'work'])
   })
 
   it('ordena por posición y congela nombre, imagen y parámetros al iniciar', () => {

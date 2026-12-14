@@ -120,7 +120,7 @@ ImageRecord
   createdAt: ISO date
 ```
 
-Tiempos y descansos pertenecen a `RoutineEntry`, nunca al ejercicio del catálogo. Por eso el mismo ejercicio puede tener configuraciones distintas en distintas rutinas o aparecer más de una vez. El catálogo conserva la identidad y presentación compartidas.
+Tiempos, descansos e indicaciones pertenecen a `RoutineEntry`, nunca al ejercicio del catálogo. Por eso el mismo ejercicio puede tener configuraciones distintas en distintas rutinas o aparecer más de una vez. Las indicaciones se localizan y muestran durante la sesión. El catálogo conserva la identidad y presentación compartidas.
 
 Los nombres seed bilingües se copian del manifiesto a la base al inicializar. `displayName(exercise, locale)` usa `customName` si existe; si no, usa `seedNames[locale]`. Renombrar establece un solo nombre propio; cambiar solo la imagen no lo hace. Al comenzar una sesión se resuelven y congelan nombres, imágenes y parámetros.
 
@@ -146,9 +146,9 @@ Flujo `initializeCatalogIfNeeded`:
 4. Actualizar la revisión después de cada migración dentro de la misma transacción.
 5. Si falla cualquier escritura, abortar el commit, informar y permitir reintento.
 
-La marca y los 43 ejercicios deben confirmarse juntos en una instalación nueva. Las operaciones bulk de Dexie deben ejecutarse dentro de una transacción explícita: fuera de ella, `bulkAdd` puede dejar elementos parciales si una escritura falla. ([Dexie: transacciones](https://dexie.org/docs/Transaction/Transaction), [Dexie: `bulkAdd`](https://dexie.org/docs/Table/Table.bulkAdd%28%29))
+La marca y los 51 ejercicios deben confirmarse juntos en una instalación nueva. Las operaciones bulk de Dexie deben ejecutarse dentro de una transacción explícita: fuera de ella, `bulkAdd` puede dejar elementos parciales si una escritura falla. ([Dexie: transacciones](https://dexie.org/docs/Transaction/Transaction), [Dexie: `bulkAdd`](https://dexie.org/docs/Table/Table.bulkAdd%28%29))
 
-La ampliación 1.0→1.1 es una migración editorial explícita: añade los 13 IDs declarados una sola vez y no vuelve a agregar ejercicios anteriores borrados ni revierte personalizaciones. Cualquier ampliación posterior requiere su propia migración aditiva.
+La ampliación 1.0→1.1 es una migración editorial explícita: añade los 13 IDs declarados una sola vez y no vuelve a agregar ejercicios anteriores borrados ni revierte personalizaciones. La ampliación 1.1→1.2 añade otros ocho IDs con el mismo criterio aditivo.
 
 ### 5.1. Semillas de rutinas editoriales
 
@@ -166,9 +166,9 @@ La primera rutina contiene 14 estaciones de calentamiento: 10 s de trabajo, 11 d
 - Crear un ejercicio desde el editor conserva el borrador de rutina en memoria y vuelve al flujo al completar la nueva entrada.
 - Eliminar un ejercicio referenciado se bloquea. Una sesión iniciada mantiene su instantánea.
 
-Duración planificada:
+Duración planificada, para rutinas con entradas:
 
-`sum(workSeconds × setCount) + sum(restBetweenSetsSeconds × (setCount − 1)) + sum(restAfterSeconds de cada entrada salvo la última)`
+`10 s de preparación + sum(workSeconds × setCount) + sum(restBetweenSetsSeconds × (setCount − 1)) + sum(restAfterSeconds de cada entrada salvo la última)`
 
 Descansos cero y el descanso posterior al último ejercicio no crean fases.
 
@@ -180,7 +180,8 @@ Estados: `idle`, `running`, `paused`, `completed` y `cancelled`.
 
 Plan derivado de una instantánea:
 
-- `work`: cada serie de trabajo, primera inmediatamente.
+- `preparation`: 10 s antes del primer trabajo; muestra el primer ejercicio y permite saltar al trabajo.
+- `work`: cada serie de trabajo.
 - `set-rest`: entre series si quedan series y el descanso es mayor que cero.
 - `exercise-rest`: después de completar series, solo si existe siguiente ejercicio y el descanso posterior es mayor que cero.
 - `completed`: tras la última fase válida.
@@ -290,7 +291,7 @@ La revisión local del 12 de diciembre de 2026 ejecutó las pruebas automatizada
 
 | ID | Verificación | Criterio V1 |
 | --- | --- | --- |
-| TD-01 | Cálculo conocido | El ejemplo funcional suma 670 s (11:10), con 16 series, 12 descansos entre series y 3 entre ejercicios. |
+| TD-01 | Cálculo conocido | El ejemplo funcional suma 680 s (11:20), incluidos 10 s de preparación, con 16 series, 12 descansos entre series y 3 entre ejercicios. |
 | TD-02 | Secuencia | Cubrir 1 serie, descansos cero, descanso posterior al último ejercicio, ejercicio repetido y navegación en running/paused. Sin fases inválidas ni descanso final. |
 | TD-03 | Deriva foreground | En ejecución automatizada de 60 min sin bloquear deliberadamente el hilo, transición a no más de 500 ms del deadline, sin acumular retraso entre fases. |
 | TD-04 | Pausa | El restante no cambia durante la pausa; no hay tick ni transición. Navegar en pausa no reanuda. |
@@ -320,7 +321,7 @@ El chequeo del navegador verificó una primera biblioteca sin rutinas precargada
 
 La auditoría automática de UI comprobó el enlace de salto, orden inicial y uso del teclado, indicador de foco, foco al cambiar de ruta, nombres accesibles, ausencia de desbordamiento horizontal a 390 px, controles visibles de al menos 44 × 44 CSS px y respeto a `prefers-reduced-motion`. Los pares de texto medidos fueron 17.27:1 (texto principal), 8.10:1 (texto secundario sobre fondo), 14.82:1 (enlace de salto) y 12.96:1 (estado offline); el borde del selector obtuvo 3.67:1. Cumplen los umbrales aplicados de 4.5:1 para texto y 3:1 para el borde. Esta muestra no equivale a una auditoría exhaustiva de cada pantalla ni a una revisión con lector de pantalla.
 
-Las pruebas de dominio verifican el cálculo de 670 s/11:10, fases, pausas, navegación y un scheduler simulado por 60 minutos con 0 ms de diferencia bajo ese reloj. Las pruebas de repositorio simulan transacciones y `QuotaExceededError`; la UI conserva el formulario, informa el error de imagen y permite reintentar. El flujo Playwright ejercita IndexedDB nativo del navegador para una imagen y una rutina, pero la inyección de errores de cuota y rollback sigue cubierta por el repositorio simulado, no por una cuota real agotada.
+Las pruebas de dominio verifican el cálculo de 680 s/11:20, incluida la preparación inicial, fases, pausas, navegación y un scheduler simulado por 60 minutos más la preparación con 0 ms de diferencia bajo ese reloj. Las pruebas de repositorio simulan transacciones y `QuotaExceededError`; la UI conserva el formulario, informa el error de imagen y permite reintentar. El flujo Playwright ejercita IndexedDB nativo del navegador para una imagen y una rutina, pero la inyección de errores de cuota y rollback sigue cubierta por el repositorio simulado, no por una cuota real agotada.
 
 | Criterios técnicos | Estado de esta revisión |
 | --- | --- |

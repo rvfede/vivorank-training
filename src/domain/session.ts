@@ -1,3 +1,4 @@
+import { INITIAL_PREPARATION_SECONDS } from './model'
 import type {
   CatalogExercise,
   ExerciseLocale,
@@ -82,6 +83,20 @@ export function buildWorkoutPhases(routine: RoutineSnapshot): WorkoutPhase[] {
 
   const phases: WorkoutPhase[] = []
   const orderedEntries = [...routine.entries].sort((left, right) => left.position - right.position)
+
+  const firstEntry = orderedEntries[0]
+  if (firstEntry) {
+    phases.push({
+      id: createPhaseId('preparation', firstEntry.id),
+      index: phases.length,
+      kind: 'preparation',
+      durationSeconds: INITIAL_PREPARATION_SECONDS,
+      entryId: firstEntry.id,
+      exercise: firstEntry.exercise,
+      ...(firstEntry.localizedInstructions === undefined ? {} : { instructions: firstEntry.localizedInstructions }),
+      exercisePosition: 1,
+    })
+  }
 
   orderedEntries.forEach((entry, entryIndex) => {
     const exercisePosition = entryIndex + 1
@@ -290,7 +305,7 @@ export function summarizeCompletedSession(session: TrainingSession): SessionSumm
     omittedPhaseIds: [
       ...new Set(
         session.phaseVisits
-          .filter((visit) => visit.outcome === 'skipped')
+          .filter((visit) => visit.outcome === 'skipped' && visit.kind !== 'preparation')
           .map((visit) => visit.phaseId),
       ),
     ],

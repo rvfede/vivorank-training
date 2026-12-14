@@ -80,7 +80,7 @@ Implementar las reglas de rutinas y entrenamiento como lógica pura, independien
 
 #### Criterio de cierre
 
-Los cálculos y transiciones cubren el ejemplo de 11:10, descansos cero, series únicas, descanso posterior solo antes de otro ejercicio, duplicados de ejercicio y controles manuales. Las validaciones mantienen enteros en segundos y rechazan configuraciones inválidas.
+Los cálculos y transiciones cubren el ejemplo de 11:20 con preparación inicial, descansos cero, series únicas, descanso posterior solo antes de otro ejercicio, duplicados de ejercicio y controles manuales. Las validaciones mantienen enteros en segundos y rechazan configuraciones inválidas.
 
 ### Prompt etapa 2
 
@@ -91,7 +91,7 @@ Resuelve los detalles técnicos dentro del alcance con defaults documentados o r
 
 Implementa el dominio puro: entidades/tipos para catálogo, rutina, entrada de rutina y sesión; validación de nombre y parámetros; cálculo de duración; construcción de fases; transiciones running/paused/completed/cancelled; reglas anterior/siguiente; pausas sin avance; registro de omisiones/repeticiones para no afirmar trabajo no realizado. Mantén los tiempos de trabajo y descanso en cada incorporación, nunca en el ejercicio del catálogo.
 
-Usa la rutina funcional de ejemplo y los casos de aceptación como base. Las fases de descanso de cero segundos no se construyen; no hay descanso entre series tras la última serie ni descanso posterior al último ejercicio. Una serie empieza inmediatamente al iniciar. No conectes IndexedDB, React, audio o APIs del navegador en el motor.
+Usa la rutina funcional de ejemplo y los casos de aceptación como base. Las fases de descanso de cero segundos no se construyen; no hay descanso entre series tras la última serie ni descanso posterior al último ejercicio. Al iniciar, muestra el primer ejercicio durante 10 s y permite saltar la preparación. No conectes IndexedDB, React, audio o APIs del navegador en el motor.
 
 Agrega pruebas de dominio para las reglas anteriores usando Vitest, según `docs/TECHNICAL-DESIGN.md`. Si aún no existe un runner, configúralo junto con las dependencias de desarrollo previstas para V1. Ejecuta las validaciones disponibles y reporta resultados, archivos modificados y cualquier criterio que siga pendiente.
 ```
@@ -155,7 +155,7 @@ Restricciones canónicas: lee primero las instrucciones del repo. Sigue `docs/FU
 
 Resuelve detalles de implementación con los defaults documentados y registra las decisiones y su justificación.
 
-Implementa una sola sesión activa por instancia. Al iniciar, valida y crea una instantánea de parámetros, nombres e imágenes. La primera serie inicia inmediatamente. Renderiza ejercicio, descansos, pausa, próxima fase, progreso y resumen. Conecta pausa/reanudar/anterior/siguiente/cancelar/repetir con las reglas establecidas; omisiones manuales no se presentan como ejercicio realizado.
+Implementa una sola sesión activa por instancia. Al iniciar, valida y crea una instantánea de parámetros, nombres e imágenes. Muestra una preparación inicial de 10 s con el primer ejercicio y sus indicaciones; la primera serie empieza al terminar o al saltarla. Renderiza ejercicio, descansos, pausa, próxima fase, progreso y resumen. Conecta pausa/reanudar/anterior/siguiente/cancelar/repetir con las reglas establecidas; omisiones manuales no se presentan como ejercicio realizado.
 
 Usa deadline basado en `performance.now()` en primer plano y recalcula restante; no decrementar un contador por intervalo. En `visibilitychange`, captura restante/estado y al volver reconcilia el tiempo oculto si corría, preserva pausa voluntaria y nunca reproduce ráfagas de sonidos atrasados. Si se recarga/cierra, no restaura la sesión. Implementa las limitaciones documentadas de reloj de pared al reconciliar suspensión.
 

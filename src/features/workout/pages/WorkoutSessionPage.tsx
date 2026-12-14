@@ -15,6 +15,7 @@ const messages = {
     interrupted: 'La sesión ya no está disponible',
     interruptedBody: 'La sesión vive en esta instancia y no se restaura tras cerrar o recargar la aplicación.',
     routines: 'Volver a mis rutinas',
+    preparation: 'Preparación',
     work: 'Ejercicio',
     setRest: 'Descanso entre series',
     exerciseRest: 'Descanso entre ejercicios',
@@ -24,12 +25,14 @@ const messages = {
     set: (current: number, total: number) => `Serie ${current} de ${total}`,
     exercise: (current: number, total: number) => `Ejercicio ${current} de ${total}`,
     nextExercise: (current: number, total: number) => `Siguiente ejercicio · ${current} de ${total}`,
-    prepare: 'Prepárate para comenzar',
+    prepare: 'Prepárate para el siguiente ejercicio',
+    initialPrepare: 'Prepárate para comenzar',
     tickStarts: 'El tick empieza con la serie',
     tickSoundOff: 'Activa el sonido para escuchar el tick',
     tickPreferenceOff: 'Activa «Tick durante el ejercicio» en Preferencias',
     afterRest: 'Al terminar el descanso',
     afterWork: 'Al terminar la serie',
+    afterPreparation: 'Al terminar la preparación',
     final: 'Fin de la rutina',
     progress: 'Progreso planificado',
     phase: (current: number, total: number) => `Fase ${current} de ${total}`,
@@ -37,18 +40,21 @@ const messages = {
     resume: 'Reanudar',
     previous: 'Fase anterior',
     advance: 'Siguiente fase',
+    beginNow: 'Comenzar ahora',
     cancel: 'Cancelar sesión',
     cancelConfirm: '¿Cancelar esta sesión? No aparecerá como entrenamiento completado.',
     soundOn: 'Sonido activado',
     soundOff: 'Sonido desactivado',
     soundError: 'No se pudo guardar el cambio de sonido. Se conserva la preferencia anterior.',
     startNext: (name: string, setNumber: number, setCount: number) => `${name} · Serie ${setNumber} de ${setCount}`,
+    beginFirst: (name: string) => `${name} · primera serie`,
     restNext: (name: string, setNumber: number, setCount: number) => `${name} · sigue la serie ${setNumber} de ${setCount}`,
   },
   en: {
     interrupted: 'This session is no longer available',
     interruptedBody: 'Sessions stay in this app instance and are not restored after closing or reloading the app.',
     routines: 'Back to my routines',
+    preparation: 'Preparation',
     work: 'Exercise',
     setRest: 'Rest between sets',
     exerciseRest: 'Rest between exercises',
@@ -58,12 +64,14 @@ const messages = {
     set: (current: number, total: number) => `Set ${current} of ${total}`,
     exercise: (current: number, total: number) => `Exercise ${current} of ${total}`,
     nextExercise: (current: number, total: number) => `Next exercise · ${current} of ${total}`,
-    prepare: 'Get ready to start',
+    prepare: 'Get ready for the next exercise',
+    initialPrepare: 'Get ready to begin',
     tickStarts: 'The tick starts with the set',
     tickSoundOff: 'Turn on sound to hear the tick',
     tickPreferenceOff: 'Turn on “Tick during exercise” in Preferences',
     afterRest: 'When the rest ends',
     afterWork: 'When this set ends',
+    afterPreparation: 'When preparation ends',
     final: 'End of routine',
     progress: 'Planned progress',
     phase: (current: number, total: number) => `Phase ${current} of ${total}`,
@@ -71,12 +79,14 @@ const messages = {
     resume: 'Resume',
     previous: 'Previous phase',
     advance: 'Next phase',
+    beginNow: 'Start now',
     cancel: 'Cancel session',
     cancelConfirm: 'Cancel this session? It will not appear as a completed workout.',
     soundOn: 'Sound on',
     soundOff: 'Sound off',
     soundError: 'The sound preference could not be saved. The previous setting is kept.',
     startNext: (name: string, setNumber: number, setCount: number) => `${name} · Set ${setNumber} of ${setCount}`,
+    beginFirst: (name: string) => `${name} · first set`,
     restNext: (name: string, setNumber: number, setCount: number) => `${name} · set ${setNumber} of ${setCount} follows`,
   },
 }
@@ -121,6 +131,13 @@ export function WorkoutSessionPage({ locale }: { readonly locale: Locale }) {
   const progress = Math.min(100, ((session.currentPhaseIndex + phaseProgress) / session.phases.length) * 100)
   const upcomingPhase = session.phases[session.currentPhaseIndex + 1]
   const nextDescription = upcomingPhase ? getNextDescription(upcomingPhase, strings) : strings.final
+  const transitionLabel = !upcomingPhase
+    ? strings.final
+    : phase.kind === 'preparation'
+      ? strings.afterPreparation
+      : isRestPhase
+        ? strings.afterRest
+        : strings.afterWork
 
   const toggleSound = async () => {
     setSoundError(false)
@@ -148,6 +165,7 @@ export function WorkoutSessionPage({ locale }: { readonly locale: Locale }) {
             <h2>{displayedExercise.name}</h2>
             {phase.kind === 'work' && <p className="workout-set-label">{strings.set(phase.setNumber, phase.setCount)}</p>}
             {phase.kind === 'set-rest' && <p className="workout-set-label">{strings.restNext(phase.exercise.name, phase.setNumber, phase.setCount)}</p>}
+            {phase.kind === 'preparation' && <p className="workout-set-label">{strings.initialPrepare}</p>}
             {phase.kind === 'exercise-rest' && <p className="workout-set-label">{strings.prepare}</p>}
           </div>
         </div>
@@ -187,7 +205,7 @@ export function WorkoutSessionPage({ locale }: { readonly locale: Locale }) {
         </div>
 
         <div className="workout-next">
-          <span>{!upcomingPhase ? strings.final : isRestPhase ? strings.afterRest : strings.afterWork}</span>
+          <span>{transitionLabel}</span>
           <strong>{nextDescription}</strong>
           {upcomingPhase && <small>{formatDuration(upcomingPhase.durationSeconds)}</small>}
         </div>
@@ -204,7 +222,7 @@ export function WorkoutSessionPage({ locale }: { readonly locale: Locale }) {
           <span aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>{paused ? strings.resume : strings.pause}
         </button>
         <button className="button button-secondary" type="button" onClick={next}>
-          {strings.advance}<span aria-hidden="true">›</span>
+          {phase.kind === 'preparation' ? strings.beginNow : strings.advance}<span aria-hidden="true">›</span>
         </button>
       </div>
 
@@ -227,11 +245,13 @@ function SnapshotExercise({ exercise }: { readonly exercise: ExercisePresentatio
 }
 
 function getPhaseTitle(phase: WorkoutPhase, strings: typeof messages.es): string {
+  if (phase.kind === 'preparation') return strings.preparation
   if (phase.kind === 'work') return strings.work
   return phase.kind === 'set-rest' ? strings.setRest : strings.exerciseRest
 }
 
 function getNextDescription(phase: WorkoutPhase, strings: typeof messages.es): string {
+  if (phase.kind === 'preparation') return strings.beginFirst(phase.exercise.name)
   if (phase.kind === 'work') return strings.startNext(phase.exercise.name, phase.setNumber, phase.setCount)
   if (phase.kind === 'set-rest') return strings.restNext(phase.exercise.name, phase.setNumber, phase.setCount)
   return phase.nextExercise.name

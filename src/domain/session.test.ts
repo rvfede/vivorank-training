@@ -54,13 +54,18 @@ function makeSession(entries: readonly RoutineEntry[]): TrainingSession {
 }
 
 describe('transiciones de sesión', () => {
-  it('inicia en la primera serie, sin fase de preparación', () => {
+  it('inicia con diez segundos para prepararse con el primer ejercicio visible', () => {
     const session = makeSession([makeEntry('entry-1')])
 
     expect(session.state).toBe('running')
     expect(session.currentPhaseIndex).toBe(0)
-    expect(getCurrentPhase(session)).toMatchObject({ kind: 'work', setNumber: 1 })
+    expect(getCurrentPhase(session)).toMatchObject({
+      kind: 'preparation',
+      durationSeconds: 10,
+      exercise: { id: 'entry-1', name: 'entry-1 ES' },
+    })
     expect(session.remainingMs).toBe(10_000)
+    expect(getCurrentPhase(completeCurrentPhase(session))).toMatchObject({ kind: 'work', setNumber: 1 })
   })
 
   it('pausa con el restante exacto y no avanza hasta reanudar', () => {
@@ -96,16 +101,16 @@ describe('transiciones de sesión', () => {
     const running = makeSession([
       makeEntry('entry-1', 'exercise-1', { setCount: 2, restBetweenSetsSeconds: 5 }),
     ])
-    const onRest = completeCurrentPhase(running)
+    const onRest = completeCurrentPhase(completeCurrentPhase(running))
     const pausedOnRest = pauseSession(onRest, 1_500)
     const previous = goToPreviousPhase(pausedOnRest)
 
     expect(canGoToPreviousPhase(pausedOnRest)).toBe(true)
     expect(previous.state).toBe('paused')
-    expect(previous.currentPhaseIndex).toBe(0)
+    expect(previous.currentPhaseIndex).toBe(1)
     expect(previous.remainingMs).toBe(10_000)
     expect(getCurrentPhase(previous)).toMatchObject({ kind: 'work', setNumber: 1 })
-    expect(previous.phaseVisits.map((visit) => visit.outcome)).toEqual(['completed', 'skipped', 'active'])
+    expect(previous.phaseVisits.map((visit) => visit.outcome)).toEqual(['completed', 'completed', 'skipped', 'active'])
   })
 
   it('siguiente omite la fase actual y respeta el estado pausado', () => {
@@ -113,11 +118,14 @@ describe('transiciones de sesión', () => {
       makeEntry('entry-1', 'exercise-1', { setCount: 2, restBetweenSetsSeconds: 5 }),
     ])
     const paused = pauseSession(running, 4_000)
-    const afterNext = skipToNextPhase(paused)
+    const afterPreparation = skipToNextPhase(paused)
+    const afterNext = skipToNextPhase(afterPreparation)
 
     expect(canGoToNextPhase(paused)).toBe(true)
     expect(afterNext.state).toBe('paused')
-    expect(afterNext.currentPhaseIndex).toBe(1)
+    expect(afterPreparation.currentPhaseIndex).toBe(1)
+    expect(getCurrentPhase(afterPreparation)).toMatchObject({ kind: 'work', setNumber: 1 })
+    expect(afterNext.currentPhaseIndex).toBe(2)
     expect(getCurrentPhase(afterNext)).toMatchObject({ kind: 'set-rest', setNumber: 2 })
     expect(afterNext.remainingMs).toBe(5_000)
     expect(afterNext.phaseVisits[0]?.outcome).toBe('skipped')
@@ -126,6 +134,8 @@ describe('transiciones de sesión', () => {
   it('completar fases naturalmente registra trabajo y finaliza en la última', () => {
     let session = makeSession([makeEntry('entry-1', 'exercise-1', { setCount: 2, restBetweenSetsSeconds: 5 })])
     session = completeCurrentPhase(session)
+    expect(getCurrentPhase(session)).toMatchObject({ kind: 'work', setNumber: 1 })
+    session = completeCurrentPhase(session)
     expect(getCurrentPhase(session)).toMatchObject({ kind: 'set-rest' })
     session = completeCurrentPhase(session)
     expect(getCurrentPhase(session)).toMatchObject({ kind: 'work', setNumber: 2 })
@@ -133,10 +143,10 @@ describe('transiciones de sesión', () => {
 
     expect(session.state).toBe('completed')
     expect(session.remainingMs).toBe(0)
-    expect(session.phaseVisits.map((visit) => visit.outcome)).toEqual(['completed', 'completed', 'completed'])
+    expect(session.phaseVisits.map((visit) => visit.outcome)).toEqual(['completed', 'completed', 'completed', 'completed'])
     expect(summarizeCompletedSession(session)).toMatchObject({
       plannedWorkPhaseCount: 2,
-      completedWorkPhaseIds: [session.phases[0]?.id, session.phases[2]?.id],
+      completedWorkPhaseIds: [session.phases[1]?.id, session.phases[3]?.id],
       omittedWorkPhaseIds: [],
       completedRepeatedWorkCount: 0,
     })
@@ -149,14 +159,15 @@ describe('transiciones de sesión', () => {
     session = skipToNextPhase(session)
     session = skipToNextPhase(session)
     session = skipToNextPhase(session)
+    session = skipToNextPhase(session)
 
     expect(session.state).toBe('completed')
-    expect(session.phaseVisits.map((visit) => visit.outcome)).toEqual(['skipped', 'skipped', 'skipped'])
+    expect(session.phaseVisits.map((visit) => visit.outcome)).toEqual(['skipped', 'skipped', 'skipped', 'skipped'])
     expect(summarizeCompletedSession(session)).toMatchObject({
       plannedWorkPhaseCount: 2,
       completedWorkPhaseIds: [],
-      omittedWorkPhaseIds: [session.phases[0]?.id, session.phases[2]?.id],
-      omittedPhaseIds: [session.phases[0]?.id, session.phases[1]?.id, session.phases[2]?.id],
+      omittedWorkPhaseIds: [session.phases[1]?.id, session.phases[3]?.id],
+      omittedPhaseIds: [session.phases[1]?.id, session.phases[2]?.id, session.phases[3]?.id],
     })
   })
 
@@ -164,14 +175,15 @@ describe('transiciones de sesión', () => {
     const session = makeSession([
       makeEntry('entry-1', 'exercise-1', { setCount: 2, restBetweenSetsSeconds: 5 }),
     ])
-    const afterHiddenWork = elapseCurrentPhase(session)
+    const started = completeCurrentPhase(session)
+    const afterHiddenWork = elapseCurrentPhase(started)
     const afterRest = completeCurrentPhase(afterHiddenWork)
     const completed = completeCurrentPhase(afterRest)
     const summary = summarizeCompletedSession(completed)
 
-    expect(completed.phaseVisits.map((visit) => visit.outcome)).toEqual(['elapsed', 'completed', 'completed'])
-    expect(summary?.completedWorkPhaseIds).toEqual([session.phases[2]?.id])
-    expect(summary?.elapsedWorkPhaseIds).toEqual([session.phases[0]?.id])
+    expect(completed.phaseVisits.map((visit) => visit.outcome)).toEqual(['completed', 'elapsed', 'completed', 'completed'])
+    expect(summary?.completedWorkPhaseIds).toEqual([session.phases[3]?.id])
+    expect(summary?.elapsedWorkPhaseIds).toEqual([session.phases[1]?.id])
     expect(summary?.omittedWorkPhaseIds).toEqual([])
   })
 
@@ -179,6 +191,7 @@ describe('transiciones de sesión', () => {
     let session = makeSession([
       makeEntry('entry-1', 'exercise-1', { setCount: 2, restBetweenSetsSeconds: 5 }),
     ])
+    session = completeCurrentPhase(session)
     session = completeCurrentPhase(session)
     session = goToPreviousPhase(session)
     session = completeCurrentPhase(session)
@@ -189,16 +202,16 @@ describe('transiciones de sesión', () => {
     expect(session.state).toBe('completed')
     expect(summary?.completedWorkPhaseIds).toHaveLength(2)
     expect(summary?.omittedWorkPhaseIds).toEqual([])
-    expect(summary?.repeatedWorkPhaseIds).toEqual([session.phases[0]?.id])
+    expect(summary?.repeatedWorkPhaseIds).toEqual([session.phases[1]?.id])
     expect(summary?.completedRepeatedWorkCount).toBe(1)
   })
 
   it('finaliza al omitir la última fase', () => {
     const session = makeSession([makeEntry('entry-1')])
-    const completed = skipToNextPhase(session)
+    const completed = skipToNextPhase(skipToNextPhase(session))
 
     expect(completed.state).toBe('completed')
-    expect(summarizeCompletedSession(completed)?.omittedWorkPhaseIds).toEqual([session.phases[0]?.id])
+    expect(summarizeCompletedSession(completed)?.omittedWorkPhaseIds).toEqual([session.phases[1]?.id])
   })
 
   it('cancela sin construir un resumen de entrenamiento completado', () => {
