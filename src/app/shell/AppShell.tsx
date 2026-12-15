@@ -138,7 +138,7 @@ export function AppShell({ locale }: AppShellProps) {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">{text.skip}</a>
-      <header className="site-header">
+      <header className={location.pathname.endsWith('/summary') ? 'site-header site-header-summary' : 'site-header'}>
         <Link className="wordmark" to="/" aria-label={text.home}>
           VivoRank <span>Training</span>
         </Link>

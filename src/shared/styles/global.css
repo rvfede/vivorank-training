@@ -59,6 +59,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   padding-block: .3rem 1.1rem;
   border-bottom: 1px solid var(--color-border);
 }
+.site-header-summary { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--color-background), transparent 4%); box-shadow: 0 .75rem 1.5rem #0003; backdrop-filter: blur(14px); }
 .wordmark {
   min-height: 44px;
   display: inline-flex;
