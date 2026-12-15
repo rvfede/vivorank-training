@@ -84,7 +84,7 @@ Estas reglas complementarias de precarga forman parte del baseline de V1; su imp
 
 ### 2.3. Sesión de entrenamiento
 
-Una sesión es una ejecución de una rutina. La aplicación utiliza una instantánea de la configuración, nombres e imágenes existentes al iniciar esa sesión. Los cambios posteriores en la rutina guardada o en el catálogo no alteran la sesión en curso. Solo se permite una sesión activa por instancia de la aplicación; no es necesario gestionar concurrencia entre dispositivos ni pestañas en el MVP.
+Una sesión es una ejecución de una rutina. La aplicación utiliza una instantánea de la configuración, nombres e imágenes existentes al iniciar esa sesión. Los cambios posteriores en la rutina guardada o en el catálogo no alteran la sesión en curso. Solo se permite una sesión activa por origen local; cuando el navegador ofrece Web Locks, la app impide que dos pestañas controlen el mismo entrenamiento. No se sincronizan sesiones entre dispositivos.
 
 ## 3. Gestión de rutinas
 
@@ -250,7 +250,7 @@ No se requiere control de volumen propio si el volumen del dispositivo cubre la 
 
 | ID | Pantalla o estado | Función principal |
 | --- | --- | --- |
-| UX-01 | Inicio / Mis rutinas | Listar rutinas y acceder a crear, editar o iniciar. Incluye estado vacío. |
+| UX-01 | Inicio / Mis rutinas | Listar rutinas y acceder a crear, editar o iniciar. Mostrar la sesión activa con su fase, restante, progreso y acción para volver. Si se recuperó tras cierre, ofrecer continuar, reiniciar o descartar. Incluye estado vacío. |
 | UX-02 | Editor de rutina | Definir nombre, ordenar ejercicios, editar y guardar. |
 | UX-03 | Editor de ejercicio del catálogo | Definir nombre e imagen; crear o editar el ejercicio reutilizable. |
 | UX-04 | Biblioteca de ejercicios | Listar la biblioteca inicial y los ejercicios propios, crear, editar, eliminar y seleccionar ejercicios reutilizables. |
@@ -305,7 +305,7 @@ Una PWA puede sufrir restricciones de audio, temporización y almacenamiento seg
 - Si la sesión sigue disponible al regresar, reconciliar la fase y el tiempo restante con el tiempo real transcurrido desde la última referencia temporal, sin acumular retrasos de eventos del navegador.
 - Si transcurrieron varias fases mientras la aplicación estuvo suspendida, mostrar la fase correspondiente o el estado finalizado. No reproducir en ráfaga ticks ni señales de transiciones pasadas. No presentar las fases transcurridas como actividad física verificada.
 - Una sesión pausada voluntariamente no avanza durante la ausencia de la aplicación.
-- Si se produce un cierre completo, recarga o terminación de la página y se pierde la sesión en memoria, conservar las rutinas, catálogo y preferencias guardados; no restaurar automáticamente la sesión ni marcarla como completada. Informar la interrupción cuando sea detectable.
+- Si se cierra o recarga la app, restaurar el punto local más reciente en estado pausado, conservando fase, restante y tiempo activo acumulado. El tiempo con la app cerrada no avanza. Permitir continuar, reiniciar desde el comienzo o descartar; nunca marcar como completada por cierre.
 - Mantener la pantalla encendida cuando la plataforma lo permita para reducir interrupciones. La temporización y el audio en segundo plano son capacidades de mejor esfuerzo, no una garantía universal.
 
 ## 10. Fuera del alcance del MVP
@@ -348,7 +348,7 @@ No se define un roadmap de versiones posteriores. Cualquier ampliación se evalu
 | CA-19 | Iniciar una rutina válida. | Muestra el primer ejercicio durante 10 s antes de la primera serie; el usuario puede comenzar antes. |
 | CA-20 | Cambiar entre español e inglés y reabrir offline. | Interfaz y mensajes en el idioma elegido; se conserva la preferencia y los nombres propios ingresados por el usuario. |
 | CA-21 | Regresar de segundo plano después de varias fases o con una pausa voluntaria activa. | Se reconcilia la fase si la sesión sigue disponible; no se emiten sonidos atrasados ni se altera el tiempo restante de una sesión pausada. |
-| CA-22 | Recargar o cerrar completamente la aplicación durante una sesión. | Se conservan los datos guardados; no se restaura automáticamente la sesión ni se declara completada. |
+| CA-22 | Recargar o cerrar completamente la aplicación durante una sesión. | Recuperar en estado pausado la fase, el restante y el tiempo activo acumulado del checkpoint; el tiempo cerrado no avanza. Permitir continuar, reiniciar o descartar. No declarar la sesión completada. |
 | CA-23 | Duplicar una rutina, modificar sus tiempos y quitar una incorporación. | No se altera la configuración de la original ni se elimina el ejercicio del catálogo. |
 | CA-24 | Crear una rutina e incorporar un ejercicio nuevo desde su editor. | Se conserva la edición en curso y el ejercicio queda disponible para reutilizarse. |
 | CA-25 | Abrir por primera vez la PWA y completar la inicialización. | El catálogo contiene los 43 ejercicios y aparece la rutina `Circuito intermitente para bajar grasa`, una sola vez, con descripción y frecuencia. Su tarjeta muestra la duración calculada antes de iniciarla. |
@@ -381,7 +381,7 @@ La tolerancia temporal medible, dispositivos de prueba y pruebas automatizadas d
 Las siguientes reglas desarrollan las decisiones funcionales confirmadas y forman parte del baseline de implementación de V1. Se mantienen dentro del alcance acordado:
 
 - Catálogo: nombre e imagen compartidos; tiempos y series específicos de cada incorporación; bloqueo de eliminación mientras existan referencias; instantánea de sesión al iniciar. Selección inicial de 43 ejercicios, política de nombres bilingües, inicialización única y migraciones editoriales aditivas según la sección 2.2.1. No se exigen imágenes de todos los ejercicios ni clasificaciones visibles.
-- Segundo plano: reconciliación con el tiempo transcurrido, sin reproducir señales atrasadas; no restaurar automáticamente una sesión perdida por cierre completo o recarga.
+- Segundo plano: reconciliar el tiempo transcurrido sin reproducir seales atrasadas. Si la app se cierra, recuperar pausada desde el checkpoint local y no contar el tiempo cerrado.
 - Navegación: avanzar omite el resto de la fase; retroceder reinicia la fase anterior; conservar la pausa al navegar estando pausado; confirmar cancelación.
 - Audio: tick cada segundo durante las series, sin tick en los descansos; controles persistentes de sonido y tick por separado; señales diferenciadas de inicio, fin de serie y fin de rutina.
 - Idioma: detectar español o inglés del dispositivo al primer uso, con español como alternativa y selector manual persistente.

@@ -13,7 +13,9 @@ import { useSnapshotImageUrl } from '../useSnapshotImageUrl'
 const messages = {
   es: {
     interrupted: 'La sesión ya no está disponible',
-    interruptedBody: 'La sesión vive en esta instancia y no se restaura tras cerrar o recargar la aplicación.',
+    interruptedBody: 'No hay una sesión activa guardada en este dispositivo.',
+    otherTabTitle: 'Sesi\u00f3n abierta en otra pesta\u00f1a',
+    otherTabBody: 'Volv\u00e9 a la otra pesta\u00f1a para continuar el entrenamiento.',
     routines: 'Volver a mis rutinas',
     preparation: 'Preparación',
     work: 'Ejercicio',
@@ -52,7 +54,9 @@ const messages = {
   },
   en: {
     interrupted: 'This session is no longer available',
-    interruptedBody: 'Sessions stay in this app instance and are not restored after closing or reloading the app.',
+    interruptedBody: 'There is no active workout saved on this device.',
+    otherTabTitle: 'Workout open in another tab',
+    otherTabBody: 'Return to the other tab to continue this workout.',
     routines: 'Back to my routines',
     preparation: 'Preparation',
     work: 'Exercise',
@@ -92,18 +96,28 @@ const messages = {
 }
 
 export function WorkoutSessionPage({ locale }: { readonly locale: Locale }) {
-  const { snapshot, pause, resume, previous, next, cancel } = useWorkoutSession()
+  const { snapshot, restoring, recoveredFromCheckpoint, sessionInOtherTab, pause, resume, previous, next, cancel, restartWorkout } = useWorkoutSession()
   const { preferences, save } = useSettings()
   const [soundError, setSoundError] = useState(false)
   const strings = messages[locale]
   const session = snapshot?.session
 
+  if (restoring) {
+    return (
+      <section className="page-content workout-unavailable" aria-labelledby="page-title" role="status">
+        <p className="eyebrow">VIVORANK TRAINING</p>
+        <h1 id="page-title">{locale === 'es' ? 'Recuperando sesión' : 'Restoring workout'}</h1>
+        <p className="page-description">{locale === 'es' ? 'Estamos buscando el último punto guardado.' : 'Looking for your latest saved checkpoint.'}</p>
+      </section>
+    )
+  }
+
   if (!snapshot || !session || (session.state !== 'running' && session.state !== 'paused')) {
     return (
       <section className="page-content workout-unavailable" aria-labelledby="page-title">
         <p className="eyebrow">VIVORANK TRAINING</p>
-        <h1 id="page-title">{strings.interrupted}</h1>
-        <p className="page-description">{strings.interruptedBody}</p>
+        <h1 id="page-title">{sessionInOtherTab ? strings.otherTabTitle : strings.interrupted}</h1>
+        <p className="page-description">{sessionInOtherTab ? strings.otherTabBody : strings.interruptedBody}</p>
         <Link className="button button-primary" to="/">{strings.routines}</Link>
       </section>
     )
@@ -213,6 +227,15 @@ export function WorkoutSessionPage({ locale }: { readonly locale: Locale }) {
       </div>
 
       {paused && <p className="workout-paused-notice" role="status">{strings.paused}</p>}
+      {recoveredFromCheckpoint && paused && <div className="workout-recovery-notice">
+        <p role="status">{locale === 'es' ? 'Sesi\u00f3n recuperada y pausada.' : 'Workout restored and paused.'}</p>
+        <button className="button button-secondary button-small" type="button" onClick={() => {
+          const confirmation = locale === 'es'
+            ? 'Se reiniciar\u00e1 la rutina desde el comienzo y se perder\u00e1 el progreso recuperado.'
+            : 'This will restart the routine from the beginning and discard the recovered progress.'
+          if (window.confirm(confirmation)) restartWorkout()
+        }}>{locale === 'es' ? 'Reiniciar rutina' : 'Restart routine'}</button>
+      </div>}
       {soundError && <p className="inline-error" role="alert">{strings.soundError}</p>}
 
       <div className="workout-controls" role="group" aria-label={locale === 'es' ? 'Controles de sesión' : 'Session controls'}>

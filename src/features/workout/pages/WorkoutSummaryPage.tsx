@@ -6,7 +6,7 @@ import { formatDuration } from '../../../shared/format'
 import { useWorkoutSession } from '../WorkoutSessionProvider'
 
 export function WorkoutSummaryPage({ locale }: { readonly locale: Locale }) {
-  const { snapshot, repeat, startError } = useWorkoutSession()
+  const { snapshot, repeat, startError, starting } = useWorkoutSession()
   const [repeatFailed, setRepeatFailed] = useState(false)
   const session = snapshot?.session
   const summary = session ? summarizeCompletedSession(session) : undefined
@@ -30,6 +30,10 @@ export function WorkoutSummaryPage({ locale }: { readonly locale: Locale }) {
   const completed = summary.completedWorkPhaseIds.length
   const repeated = summary.repeatedWorkPhaseIds.length
   const elapsedSeconds = Math.floor((snapshot?.activeElapsedMs ?? 0) / 1000)
+  const onRepeat = async () => {
+    setRepeatFailed(false)
+    if (!await repeat()) setRepeatFailed(true)
+  }
 
   return (
     <section className="page-content workout-summary" aria-labelledby="page-title">
@@ -83,9 +87,7 @@ export function WorkoutSummaryPage({ locale }: { readonly locale: Locale }) {
         {locale === 'es' ? 'No se pudo repetir la sesión. Puedes volver a tus rutinas.' : 'The session could not be repeated. You can return to your routines.'}
       </p>}
       <div className="summary-actions">
-        <button className="button button-primary" type="button" onClick={() => {
-          setRepeatFailed(!repeat())
-        }}>{locale === 'es' ? 'Repetir rutina' : 'Repeat routine'}</button>
+        <button className="button button-primary" type="button" disabled={starting} onClick={() => void onRepeat()}>{locale === 'es' ? 'Repetir rutina' : 'Repeat routine'}</button>
         <Link className="button button-secondary" to="/">{locale === 'es' ? 'Volver a mis rutinas' : 'Back to my routines'}</Link>
       </div>
     </section>

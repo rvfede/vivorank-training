@@ -68,7 +68,7 @@ UX-01…UX-11 son pantallas y estados, no once rutas obligatorias. Rutas sugerid
 | `/workout/:routineId` | Sesión; la fase cambia dentro de la vista |
 | `/workout/:routineId/summary` | Resumen de la sesión terminada |
 
-Si se recarga o se abre una ruta de entrenamiento sin sesión en memoria, se indica que la ejecución se interrumpió y se ofrece volver a rutinas. No se restaura ni marca como completada una sesión perdida (CA-22).
+Si se recarga o se abre una ruta de entrenamiento, se busca un punto de recuperación local. La sesión se restaura pausada en la fase y el tiempo restante guardados; el tiempo con la app cerrada no avanza. Sin un punto válido, se informa que la sesión no está disponible (CA-22).
 
 ## 4. Modelo local de datos
 
@@ -203,7 +203,7 @@ En `visibilitychange` a `hidden`, guardar en memoria fase, restante y `Date.now(
 
 Los navegadores pueden limitar timers y animaciones en páginas ocultas, de modo que la reconciliación calcula tiempo transcurrido en vez de confiar en callbacks. `Date.now()` puede cambiar si se ajusta el reloj del sistema mientras la app está oculta; en ese caso la reconciliación podría ser imprecisa. No se promete temporización o audio continuos con pantalla bloqueada. ([MDN: Page Visibility](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API))
 
-El tiempo activo de sesión excluye pausas voluntarias. Tiempo oculto no pausado cuenta como activo aunque sus señales no se reproduzcan. Si el proceso se cierra o se recarga, la sesión se pierde y no se restaura (CA-22).
+El tiempo activo de sesión excluye pausas voluntarias. Tiempo oculto no pausado cuenta como activo aunque sus señales no se reproduzcan. Al cerrar o recargar, se guarda un punto de recuperación y se restaura pausado al volver; no se consume el tiempo con la app cerrada ni se declara la sesión completada (CA-22).
 
 ### 7.2. Controles
 
@@ -221,7 +221,7 @@ La instantánea de sesión conserva parámetros, nombres e imágenes. Las imáge
 
 | Decisión | Implementación | Justificación |
 | --- | --- | --- |
-| Alcance de una sesión activa | Un proveedor en memoria por instancia React conserva una única sesión; una recarga o cierre la descarta. | Evita concurrencia dentro de la interfaz sin crear restauración o historial persistente. |
+| Alcance de una sesión activa | Un proveedor conserva una sesión por origen y guarda un checkpoint versionado en IndexedDB. Al cerrar o recargar, restaura la instantánea pausada con restante y tiempo activo acumulado. | Permite retomar sin contar tiempo con la app cerrada ni crear historial. Un bloqueo entre pestañas evita dos relojes para la misma sesión cuando el navegador lo ofrece. |
 | Inicio e instantánea | Cargar y validar rutina, catálogo y blobs de imágenes del usuario antes de crear la sesión; copiar bytes de imagen a memoria. Un fallo de lectura/validación deja la sesión sin iniciar. Si no hay imagen propia, la vista usa la ilustración local del ejercicio si existe o el placeholder neutro. | La sesión queda estable frente a cambios guardados posteriores y no afirma que el entrenamiento empezó si no se obtuvo su presentación. |
 | Repetir | Crear una sesión nueva con ID y reloj nuevos a partir del snapshot terminado, conservando nombres resueltos, parámetros e imágenes originales. | Aplica la decisión de V1 y no relee una rutina que pudo cambiar desde el inicio. |
 | Deadline y deriva | `performance.now()` ancla cada deadline; `setTimeout` despierta para el siguiente segundo visible o vencimiento. El callback recalcula desde el deadline y el siguiente deadline automático se deriva del anterior. | Los retrasos de callback no se suman entre fases y no se decrementa un contador por intervalo. |
@@ -298,7 +298,7 @@ La revisión local del 12 de diciembre de 2026 ejecutó las pruebas automatizada
 | TD-03 | Deriva foreground | En ejecución automatizada de 60 min sin bloquear deliberadamente el hilo, transición a no más de 500 ms del deadline, sin acumular retraso entre fases. |
 | TD-04 | Pausa | El restante no cambia durante la pausa; no hay tick ni transición. Navegar en pausa no reanuda. |
 | TD-05 | Segundo plano | En hardware, volver tras varias fases a la fase correcta, sin sonidos atrasados. Pausa voluntaria conserva restante. No se promete audio continuo. |
-| TD-06 | Cierre/recarga | Sesión no se restaura; rutinas, catálogo, preferencias e imágenes guardadas permanecen. |
+| TD-06 | Cierre/recarga | Guardar un punto de recuperación y restaurar la sesión pausada en la fase y restante guardados. |
 | TD-07 | Semilla | Primer uso inserta exactamente 43 IDs. La migración 1.0→1.1 añade solo los 13 IDs declarados; reaperturas, catálogo vacío, personalizaciones y reintentos no duplican, restauran IDs anteriores ni pierden datos. |
 | TD-08 | Almacenamiento | Guardados válidos sobreviven al cierre normal. Simular quota/error; no mostrar éxito falso y conservar borrador si sigue abierto. |
 | TD-09 | Referencias | Ejercicio referenciado no se elimina; tras quitar referencias sí. Cambios del catálogo no alteran una sesión iniciada. |
@@ -319,7 +319,7 @@ Los scripts disponibles en `package.json` se ejecutaron sin cambiar sus definici
 | `npm run lint` | ESLint correcto para `src`. |
 | `npm run check:offline` | Correcto con Edge 158.0.4370.61, Playwright, preview local y viewport emulado de 390 × 844 CSS px. Se usó `VIVORANK_TEST_BROWSER_PATH` porque Chromium administrado por Playwright no está instalado en el entorno. |
 
-El chequeo del navegador verificó una primera biblioteca sin rutinas precargadas, registro y control del service worker, navegación offline a la biblioteca, la lista y edición de una rutina, inicio y pausa/reanudación sin red, persistencia de una imagen de usuario en IndexedDB tras recargar y disponibilidad de esa imagen offline. Al recargar una sesión activa, la sesión no se restauró y la rutina guardada siguió disponible. El manifest servido offline declaró `name`, `start_url`, `scope`, `display: standalone` e iconos PNG de 192 y 512 px. No hubo solicitudes externas ni fallos de recursos durante la parte offline. Estos pasos corrieron en un contexto temporal de Playwright; no tocaron datos de un perfil personal.
+El chequeo del navegador verificó una primera biblioteca sin rutinas precargadas, registro y control del service worker, navegación offline a la biblioteca, la lista y edición de una rutina, inicio y pausa/reanudación sin red, persistencia de una imagen de usuario en IndexedDB tras recargar y disponibilidad de esa imagen offline. En esa versión verificada, la sesión activa no se restauraba al recargar; el checkpoint pausado nuevo requiere una verificación aparte. El manifest servido offline declaró `name`, `start_url`, `scope`, `display: standalone` e iconos PNG de 192 y 512 px. No hubo solicitudes externas ni fallos de recursos durante la parte offline. Estos pasos corrieron en un contexto temporal de Playwright; no tocaron datos de un perfil personal.
 
 La auditoría automática de UI comprobó el enlace de salto, orden inicial y uso del teclado, indicador de foco, foco al cambiar de ruta, nombres accesibles, ausencia de desbordamiento horizontal a 390 px, controles visibles de al menos 44 × 44 CSS px y respeto a `prefers-reduced-motion`. Los pares de texto medidos fueron 17.27:1 (texto principal), 8.10:1 (texto secundario sobre fondo), 14.82:1 (enlace de salto) y 12.96:1 (estado offline); el borde del selector obtuvo 3.67:1. Cumplen los umbrales aplicados de 4.5:1 para texto y 3:1 para el borde. Esta muestra no equivale a una auditoría exhaustiva de cada pantalla ni a una revisión con lector de pantalla.
 
@@ -330,7 +330,7 @@ Las pruebas de dominio verifican el cálculo de 680 s/11:20, incluida la prepara
 | TD-01, TD-02, TD-04 | Aprobados en pruebas automatizadas de dominio y sesión. |
 | TD-03 | Aprobado solo bajo reloj falso durante 60 minutos; no mide la latencia de navegadores o hardware. |
 | TD-05 | Pendiente: regreso de segundo plano y pausa en teléfonos reales. |
-| TD-06 | Verificado en Edge para imagen/rutina tras recarga y descarte de sesión activa; las pruebas de repositorio complementan la persistencia. |
+| TD-06 | Verificado en Edge antes de implementar checkpoints; la restauración pausada requiere nueva verificación. |
 | TD-07, TD-09 | Las pruebas previas en memoria cubren el seed de 30, rollback/reintento, preservación de edición, bloqueo de referencia y borrado tras quitarla. La ampliación 1.0→1.1 y la rutina editorial añadida después no se verificaron en esta revisión. |
 | TD-08 | Error de cuota simulado para imagen y mensaje/reintento de UI aprobados. No se agotó la cuota real del navegador ni se inyectó el error para todas las tablas. |
 | TD-10 | Flujo offline de listar, editar e iniciar rutina con imagen aprobado en Edge de escritorio emulando viewport móvil; no sustituye Android/iOS. |

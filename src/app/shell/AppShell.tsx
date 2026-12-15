@@ -21,6 +21,9 @@ const copy = {
     stage: 'Entrenamiento a tu ritmo',
     unsaved: 'Hay cambios de rutina sin guardar. ¿Quieres salir y descartarlos?',
     storageError: 'No se pudo leer el almacenamiento local. Tus datos guardados se conservaron.',
+    checkpointError: 'No se pudo guardar o recuperar el punto de sesión. La continuidad tras cerrar la app no está disponible.',
+    otherTab: 'Hay un entrenamiento activo en otra pestaña. Volvé a esa pestaña para continuar, o recargá aquí cuando haya terminado.',
+    retrySession: 'Reintentar',
     home: 'VivoRank Training — Inicio',
     offlineReady: 'Disponible sin conexión. Los datos del entrenamiento siguen guardados en este dispositivo.',
     offlinePreparing: 'Preparando disponibilidad sin conexión…',
@@ -37,6 +40,9 @@ const copy = {
     stage: 'Training at your pace',
     unsaved: 'You have unsaved routine changes. Leave and discard them?',
     storageError: 'Local storage could not be read. Your saved data was preserved.',
+    checkpointError: 'The workout checkpoint could not be saved or restored. Session recovery is unavailable after closing the app.',
+    otherTab: 'A workout is active in another tab. Return to that tab, or reload here after it ends.',
+    retrySession: 'Try again',
     home: 'VivoRank Training — Home',
     offlineReady: 'Available offline. Workout data remains stored on this device.',
     offlinePreparing: 'Preparing offline access…',
@@ -53,7 +59,7 @@ export function AppShell({ locale }: AppShellProps) {
   const previousPath = useRef(location.pathname)
   const { dirtyKeys, otherDirtyKeys, clearAll } = useRoutineDrafts()
   const { storageError } = useSettings()
-  const { snapshot } = useWorkoutSession()
+  const { snapshot, checkpointError, sessionInOtherTab } = useWorkoutSession()
   const activeWorkout = hasActiveWorkout(snapshot) ? snapshot?.session : null
   const hasDirtyDraft = dirtyKeys.size > 0 || otherDirtyKeys.size > 0
   const safeToUpdate = canOfferAppUpdate({
@@ -147,6 +153,11 @@ export function AppShell({ locale }: AppShellProps) {
       </header>
       <main id="main-content" className="main-content" tabIndex={-1}>
         {storageError && <p className="storage-banner" role="status">{text.storageError}</p>}
+        {checkpointError && <p className="storage-banner warning-notice" role="status">{text.checkpointError}</p>}
+        {sessionInOtherTab && <div className="storage-banner warning-notice" role="status">
+          <span>{text.otherTab}</span>
+          <button className="button button-secondary button-small" type="button" onClick={() => window.location.reload()}>{text.retrySession}</button>
+        </div>}
         {offlineStatus === 'ready' && <p className="storage-banner offline-banner" role="status">{text.offlineReady}</p>}
         {offlineStatus === 'preparing' && <p className="storage-banner" role="status">{text.offlinePreparing}</p>}
         {offlineStatus === 'unavailable' && <p className="storage-banner warning-notice" role="status">{text.offlineUnavailable}</p>}

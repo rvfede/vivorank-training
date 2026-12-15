@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import type { Routine } from '../../../domain/model'
 import { calculateRoutineDurationSeconds } from '../../../domain/routine'
+import { getCurrentPhase } from '../../../domain/session'
 import type { Locale } from '../../../app/locale'
 import { copyRoutine, loadRoutines, removeRoutine } from '../../../app/services'
 import { formatDuration } from '../../../shared/format'
@@ -10,8 +11,14 @@ import { hasActiveWorkout, useWorkoutSession } from '../../workout/WorkoutSessio
 type RoutineListPageProps = { readonly locale: Locale }
 
 export function RoutineListPage({ locale }: RoutineListPageProps) {
-  const { snapshot, starting, startError, startRoutine } = useWorkoutSession()
+  const { snapshot, starting, startError, startRoutine, returnToWorkout, restartWorkout, cancel, restoring, recoveredFromCheckpoint, sessionInOtherTab } = useWorkoutSession()
   const workoutAlreadyActive = hasActiveWorkout(snapshot)
+  const activeSession = workoutAlreadyActive ? snapshot?.session : null
+  const activePhase = activeSession ? getCurrentPhase(activeSession) : undefined
+  const currentExercise = activePhase?.kind === 'exercise-rest' ? activePhase.nextExercise : activePhase?.exercise
+  const activeProgress = snapshot && activeSession && activePhase
+    ? Math.min(100, ((activeSession.currentPhaseIndex + 1 - snapshot.remainingMs / (activePhase.durationSeconds * 1000)) / activeSession.phases.length) * 100)
+    : 0
   const [routines, setRoutines] = useState<Routine[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<'load' | 'action' | null>(null)
@@ -56,6 +63,15 @@ export function RoutineListPage({ locale }: RoutineListPageProps) {
 
   const text = locale === 'es'
     ? {
+        activeTitle: 'Entrenamiento activo', current: 'Ahora',
+        set: (current: number, total: number) => `Serie ${current} de ${total}`,
+        running: 'En curso', paused: 'Pausada', remaining: 'en esta fase', progress: 'Progreso de la rutina',
+        returnToWorkout: 'Volver al entrenamiento', resumeSession: 'Reanudar sesión',
+        lockedHint: 'Termina o cancela esta sesión para iniciar otra rutina.',
+        otherTabStart: 'Hay un entrenamiento activo en otra pestaña. Volvé a esa pestaña o recargá esta página cuando haya terminado.',
+        recovered: 'Sesión recuperada y pausada', restartWorkout: 'Reiniciar rutina', discardWorkout: 'Descartar sesión',
+        restartConfirm: 'Se reiniciará la rutina desde el comienzo y se perderá el progreso recuperado.',
+        discardConfirm: 'Se descartará la sesión y se perderá el progreso guardado.',
         eyebrow: 'TU ESPACIO DE ENTRENAMIENTO', title: 'Mis rutinas', intro: 'Diseña una secuencia a tu medida y deja que el temporizador marque el ritmo.',
         create: 'Crear rutina', library: 'Explorar ejercicios', emptyTitle: 'Tu primera rutina empieza aquí',
         emptyBody: 'Combina ejercicios y define tiempos, series y descansos para crear una secuencia propia.',
@@ -64,10 +80,18 @@ export function RoutineListPage({ locale }: RoutineListPageProps) {
         loading: 'Cargando rutinas…', loadError: 'No se pudieron cargar las rutinas. Comprueba el almacenamiento local y vuelve a intentarlo.',
         saveError: 'No se pudo completar la acción. Tus datos guardados se conservaron.',
         startError: 'No se pudo iniciar la rutina. Comprueba los datos guardados e inténtalo de nuevo.',
-        activeNotice: 'Ya hay una sesión activa en esta instancia. Vuelve a ella antes de iniciar otra rutina.',
         starting: 'Preparando…',
       }
     : {
+        activeTitle: 'Workout in progress', current: 'Now',
+        set: (current: number, total: number) => `Set ${current} of ${total}`,
+        running: 'In progress', paused: 'Paused', remaining: 'left in this phase', progress: 'Workout progress',
+        returnToWorkout: 'Return to workout', resumeSession: 'Resume workout',
+        lockedHint: 'Finish or cancel this workout before starting another routine.',
+        otherTabStart: 'A workout is active in another tab. Return to it or reload this page after it ends.',
+        recovered: 'Workout restored and paused', restartWorkout: 'Restart routine', discardWorkout: 'Discard workout',
+        restartConfirm: 'This will restart the routine from the beginning and discard the recovered progress.',
+        discardConfirm: 'This will discard the workout and its saved progress.',
         eyebrow: 'YOUR TRAINING SPACE', title: 'My routines', intro: 'Build a sequence that fits your training and let the timer keep the pace.',
         create: 'Create routine', library: 'Browse exercises', emptyTitle: 'Your first routine starts here',
         emptyBody: 'Combine exercises and set work, sets, and rest times to build your own sequence.',
@@ -76,7 +100,6 @@ export function RoutineListPage({ locale }: RoutineListPageProps) {
         loading: 'Loading routines…', loadError: 'Routines could not be loaded. Check local storage and try again.',
         saveError: 'The action could not be completed. Your saved data was preserved.',
         startError: 'The routine could not be started. Check saved data and try again.',
-        activeNotice: 'A session is already active in this app instance. Return to it before starting another routine.',
         starting: 'Preparing…',
       }
 
@@ -96,7 +119,43 @@ export function RoutineListPage({ locale }: RoutineListPageProps) {
 
       {error && <div className="inline-error" role="alert">{error === 'load' ? text.loadError : text.saveError}{error === 'load' && <button className="button button-quiet" onClick={() => void refresh()} type="button">{locale === 'es' ? 'Reintentar' : 'Retry'}</button>}</div>}
       {startError && <p className="inline-error" role="alert">{text.startError}</p>}
-      {workoutAlreadyActive && <p className="inline-error warning-notice" role="status">{text.activeNotice}</p>}
+      {sessionInOtherTab && <p className="visually-hidden" id="active-session-lock-note">{text.otherTabStart}</p>}
+      {workoutAlreadyActive && snapshot && activeSession && activePhase && currentExercise && <aside className="active-workout-card" aria-labelledby="active-workout-title">
+        <div className="active-workout-copy">
+          <div className="active-workout-status"><span className="phase-dot" aria-hidden="true" />
+            <span>{text.activeTitle}</span><span className="active-workout-state">{activeSession.state === 'paused' ? text.paused : text.running}</span>
+          </div>
+          <h2 id="active-workout-title">{activeSession.routine.name[locale]}</h2>
+          <p className="active-workout-current"><span>{text.current}</span><strong>{currentExercise.name}</strong>
+            {activePhase.kind === 'work' && <small>{text.set(activePhase.setNumber, activePhase.setCount)}</small>}
+            {activePhase.kind === 'set-rest' && <small>{locale === 'es' ? 'Descanso entre series' : 'Rest between sets'}</small>}
+            {activePhase.kind === 'exercise-rest' && <small>{locale === 'es' ? 'Descanso entre ejercicios' : 'Rest between exercises'}</small>}
+            {activePhase.kind === 'preparation' && <small>{locale === 'es' ? 'Preparación' : 'Preparation'}</small>}
+          </p>
+          <div className="active-workout-progress-copy">
+            <span>{text.progress}</span>
+            <span className="tabular-nums">{formatDuration(Math.ceil(snapshot.remainingMs / 1000))} {text.remaining}</span>
+          </div>
+          <div className="active-workout-progress" role="progressbar" aria-label={text.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(activeProgress)}>
+            <span style={{ width: `${activeProgress}%` }} />
+          </div>
+          <p className="active-workout-lock-hint" id="active-session-lock-note">{text.lockedHint}</p>
+        </div>
+        <div className="active-workout-actions">
+          <button className="button button-primary active-workout-action" type="button" disabled={restoring} onClick={returnToWorkout}>
+            {activeSession.state === 'paused' ? text.resumeSession : text.returnToWorkout}
+          </button>
+          {recoveredFromCheckpoint && activeSession.state === 'paused' && <div className="active-workout-recovery-actions">
+            <span className="active-workout-recovered-label" role="status">{text.recovered}</span>
+            <button className="button button-secondary button-small" type="button" onClick={() => {
+              if (window.confirm(text.restartConfirm)) restartWorkout()
+            }}>{text.restartWorkout}</button>
+            <button className="button button-danger-quiet button-small" type="button" onClick={() => {
+              if (window.confirm(text.discardConfirm)) cancel()
+            }}>{text.discardWorkout}</button>
+          </div>}
+        </div>
+      </aside>}
       {loading ? <p className="muted loading-copy" role="status">{text.loading}</p> : routines.length === 0 ? (
         <div className="empty-state">
           <div className="empty-symbol" aria-hidden="true">＋</div>
@@ -135,7 +194,8 @@ export function RoutineListPage({ locale }: RoutineListPageProps) {
                   <button
                     className="button button-primary button-small"
                     type="button"
-                    disabled={routine.entries.length === 0 || workoutAlreadyActive || starting}
+                    disabled={routine.entries.length === 0 || workoutAlreadyActive || sessionInOtherTab || starting || restoring}
+                    aria-describedby={workoutAlreadyActive || sessionInOtherTab ? 'active-session-lock-note' : undefined}
                     onClick={() => void startRoutine(routine.id, locale)}
                   >{starting ? text.starting : text.start}</button>
                   <Link className="button button-secondary button-small" to={`/routines/${encodeURIComponent(routine.id)}/edit`}>{text.edit}</Link>

@@ -148,6 +148,36 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .phase-dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--color-primary); box-shadow: 0 0 1rem color-mix(in srgb, var(--color-primary), transparent 45%); }
 .routine-card h2 { margin: .85rem 0 1rem; overflow-wrap: anywhere; font-size: 1.3rem; letter-spacing: -.035em; line-height: 1.2; }
 .routine-card-description { margin: -.4rem 0 1rem; color: var(--color-text-muted); font-size: .9rem; line-height: 1.55; }
+.active-workout-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: -.7rem 0 2rem;
+  padding: 1.2rem 1.35rem;
+  border: 1px solid #46532b;
+  border-radius: 1.2rem;
+  background: radial-gradient(ellipse at 5% 50%, #c8ff0018, transparent 22rem), linear-gradient(125deg, #202619, #191c21 72%);
+  box-shadow: 0 16px 38px #0003, inset 0 1px #ffffff0a;
+}
+.active-workout-copy { min-width: 0; flex: 1; }
+.active-workout-status { display: flex; align-items: center; gap: .55rem; color: var(--color-primary); font-size: .74rem; font-weight: 800; letter-spacing: .045em; text-transform: uppercase; }
+.active-workout-state { margin-left: .2rem; padding: .18rem .55rem; border: 1px solid #ffffff1c; border-radius: 999px; color: var(--color-text-muted); font-size: .68rem; letter-spacing: 0; text-transform: none; }
+.active-workout-card h2 { margin: .45rem 0 .65rem; overflow-wrap: anywhere; font-size: clamp(1.15rem, 2.4vw, 1.55rem); letter-spacing: -.035em; line-height: 1.2; }
+.active-workout-current { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .6rem; margin: 0 0 .8rem; }
+.active-workout-current > span { color: var(--color-text-muted); font-size: .78rem; }
+.active-workout-current strong { font-size: 1rem; }
+.active-workout-current small { color: var(--color-text-muted); font-size: .8rem; }
+.active-workout-progress-copy { display: flex; justify-content: space-between; gap: .8rem; margin-bottom: .35rem; color: var(--color-text-muted); font-size: .72rem; }
+.active-workout-progress { height: .45rem; overflow: hidden; border-radius: 999px; background: #090b0e; }
+.active-workout-progress span { height: 100%; display: block; border-radius: inherit; background: var(--color-primary); transition: width 180ms linear; }
+.active-workout-lock-hint { margin: .65rem 0 0; color: var(--color-text-muted); font-size: .76rem; }
+.active-workout-actions { display: flex; flex-direction: column; align-items: flex-end; gap: .65rem; }
+.active-workout-action { min-width: 12.5rem; }
+.active-workout-recovery-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .35rem; }
+.active-workout-recovered-label { flex-basis: 100%; color: #c5d79a; font-size: .75rem; text-align: right; }
+.workout-recovery-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin: .75rem 0; padding: .7rem .9rem; border: 1px solid #46532b; border-radius: .9rem; background: #1b2113; }
+.workout-recovery-notice p { margin: 0; color: #d8e8b5; font-size: .84rem; }
 .routine-metadata { margin: 0 0 1.2rem; }
 .routine-metadata div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .routine-metadata dt { color: var(--color-text-muted); font-size: .8rem; }
@@ -336,6 +366,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .routine-hero, .library-heading, .editor-heading { align-items: flex-start; flex-direction: column; }
   .hero-actions { width: 100%; }
   .hero-actions .button { flex: 1; }
+  .active-workout-card { align-items: stretch; flex-direction: column; gap: 1rem; margin-top: -1rem; padding: 1rem; }
+  .active-workout-actions { align-items: stretch; }
+  .active-workout-action { width: 100%; }
+  .active-workout-recovery-actions { justify-content: center; }
+  .active-workout-recovered-label { text-align: center; }
   .routine-grid { grid-template-columns: 1fr; }
   .routine-recommendation-fields { grid-template-columns: 1fr; gap: .65rem; }
   .duration-summary { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }

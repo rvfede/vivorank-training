@@ -50,3 +50,7 @@ export const persistPreference = <K extends PreferenceKey>(
   key: K,
   value: PreferenceValues[K],
 ) => savePreference(repositories.preferences, key, value)
+
+export const loadWorkoutCheckpoint = () => repositories.meta.get<unknown>('activeWorkoutCheckpoint')
+export const saveWorkoutCheckpoint = (checkpoint: unknown) =>
+  repositories.meta.save('activeWorkoutCheckpoint', checkpoint)

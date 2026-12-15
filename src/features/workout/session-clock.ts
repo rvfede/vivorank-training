@@ -32,7 +32,7 @@ const browserClock: SessionClockPort = {
   cancel: (handle) => globalThis.clearTimeout(handle as ReturnType<typeof setTimeout>),
 }
 
-/** Deadline based session timer. It deliberately keeps no state outside this page instance. */
+/** Deadline based timer. Its running clock is transient; checkpoints restore it paused. */
 export class SessionClock {
   private session: TrainingSession
   private deadline: number | null
@@ -49,8 +49,10 @@ export class SessionClock {
     initialSession: TrainingSession,
     private readonly port: SessionClockPort = browserClock,
     private readonly emitCue: (cue: WorkoutCue) => void = () => undefined,
+    initialActiveElapsedMs = 0,
   ) {
     this.session = initialSession
+    this.activeElapsedBaseMs = Math.max(0, initialActiveElapsedMs)
     const now = port.monotonicNow()
     this.deadline = initialSession.state === 'running' ? now + initialSession.remainingMs : null
     this.activeSince = initialSession.state === 'running' ? now : null
@@ -82,7 +84,7 @@ export class SessionClock {
     if (this.started) return
     this.started = true
     const phase = getCurrentPhase(this.session)
-    if (phase?.kind === 'work') this.emitCue('work-start')
+    if (this.session.state === 'running' && phase?.kind === 'work') this.emitCue('work-start')
     this.scheduleNext()
     this.notify()
   }
