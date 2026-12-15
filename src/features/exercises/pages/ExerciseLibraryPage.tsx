@@ -45,7 +45,7 @@ export function ExerciseLibraryPage({ locale }: { readonly locale: Locale }) {
         return
       }
       const routines: Routine[] = await loadRoutines()
-      const referenced = routines.filter((routine) => result.referencingRoutineIds.includes(routine.id)).map((routine) => routine.name)
+      const referenced = routines.filter((routine) => result.referencingRoutineIds.includes(routine.id)).map((routine) => routine.name[locale])
       setNotice(referenced.length > 0 ? { kind: 'blocked', routines: referenced } : { kind: 'missing' })
     } catch {
       setNotice({ kind: 'storage' })

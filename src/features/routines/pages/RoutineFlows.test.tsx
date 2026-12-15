@@ -66,13 +66,13 @@ describe('routine management flows', () => {
     services.loadExerciseImage.mockResolvedValue(undefined)
     services.loadRoutine.mockResolvedValue(undefined)
     services.loadRoutines.mockResolvedValue([])
-    services.makeRoutineDraft.mockReturnValue({ id: 'routine-new', name: '', entries: [] })
+    services.makeRoutineDraft.mockReturnValue({ id: 'routine-new', name: { es: '', en: '' }, entries: [] })
     services.makeRoutineEntry.mockImplementation((exerciseId: string, position: number, config: object) => ({
       id: 'entry-new', exerciseId, position, ...config,
     }))
     services.saveRoutineDraft.mockResolvedValue(undefined)
-    services.makeCustomExercise.mockImplementation(async (name: string) => {
-      const exercise: CatalogExercise = { id: 'exercise-custom', source: 'custom', customName: name }
+    services.makeCustomExercise.mockImplementation(async (names: { es: string; en: string }) => {
+      const exercise: CatalogExercise = { id: 'exercise-custom', source: 'custom', customNames: names }
       catalog.push(exercise)
       return exercise
     })
@@ -86,10 +86,13 @@ describe('routine management flows', () => {
   it('keeps the routine draft in memory while creating an exercise, then adds its configured entry', async () => {
     renderRoutineFlow()
 
-    fireEvent.change(await screen.findByLabelText('Nombre de la rutina'), { target: { value: 'Circuito personal' } })
+    fireEvent.change(await screen.findByLabelText('Nombre de la rutina en español'), { target: { value: 'Circuito personal' } })
+    fireEvent.change(screen.getByLabelText('Nombre de la rutina en inglés'), { target: { value: 'Personal circuit' } })
     fireEvent.click(screen.getAllByRole('link', { name: 'Agregar ejercicio' })[0]!)
     fireEvent.click(await screen.findByRole('link', { name: 'Crear ejercicio' }))
-    fireEvent.change(await screen.findByLabelText('Nombre del ejercicio'), { target: { value: 'Mi ejercicio' } })
+    fireEvent.change(await screen.findByLabelText('Nombre del ejercicio en español'), { target: { value: 'Mi ejercicio' } })
+    fireEvent.change(screen.getByLabelText('Nombre del ejercicio en inglés'), { target: { value: 'My exercise' } })
+    fireEvent.click(screen.getByLabelText('Fuerza'))
     fireEvent.click(screen.getByRole('button', { name: 'Guardar ejercicio' }))
 
     expect((await screen.findAllByRole('heading', { name: 'Mi ejercicio' })).length).toBeGreaterThan(0)
@@ -99,24 +102,24 @@ describe('routine management flows', () => {
 
     await waitFor(() => expect(services.saveRoutineDraft).toHaveBeenCalledTimes(1))
     const saved = services.saveRoutineDraft.mock.calls[0]?.[0] as Routine
-    expect(saved.name).toBe('Circuito personal')
+    expect(saved.name).toEqual({ es: 'Circuito personal', en: 'Personal circuit' })
     expect(saved.entries).toHaveLength(1)
     expect(saved.entries[0]).toMatchObject({ exerciseId: 'exercise-custom', workSeconds: 30, setCount: 3, restBetweenSetsSeconds: 15, restAfterSeconds: 45 })
   })
 
   it('asks before discarding an edited routine and keeps it open when cancelled', async () => {
     renderRoutineFlow()
-    fireEvent.change(await screen.findByLabelText('Nombre de la rutina'), { target: { value: 'Borrador' } })
+    fireEvent.change(await screen.findByLabelText('Nombre de la rutina en español'), { target: { value: 'Borrador' } })
     vi.mocked(window.confirm).mockReturnValue(false)
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
 
     expect(window.confirm).toHaveBeenCalledOnce()
-    expect(screen.getByLabelText('Nombre de la rutina')).toBeTruthy()
+    expect(screen.getByLabelText('Nombre de la rutina en español')).toBeTruthy()
     expect(services.saveRoutineDraft).not.toHaveBeenCalled()
   })
 
   it('explains which routine prevents deleting a referenced exercise', async () => {
-    services.loadRoutines.mockResolvedValue([{ id: 'routine-used', name: 'Fuerza en casa', entries: [] }])
+    services.loadRoutines.mockResolvedValue([{ id: 'routine-used', name: { es: 'Fuerza en casa', en: 'Home strength' }, entries: [] }])
     renderRoutineFlow('/library')
     fireEvent.click(await screen.findByRole('button', { name: 'Eliminar' }))
 
@@ -131,9 +134,13 @@ describe('routine management flows', () => {
     )
     renderRoutineFlow('/exercises/new')
 
-    fireEvent.change(await screen.findByLabelText('Nombre del ejercicio'), {
+    fireEvent.change(await screen.findByLabelText('Nombre del ejercicio en español'), {
       target: { value: 'Imagen local' },
     })
+    fireEvent.change(screen.getByLabelText('Nombre del ejercicio en inglés'), {
+      target: { value: 'Local image' },
+    })
+    fireEvent.click(screen.getByLabelText('Fuerza'))
     const image = new File(
       [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
       'pixel.png',
@@ -145,7 +152,7 @@ describe('routine management flows', () => {
     expect((await screen.findByRole('alert')).textContent).toContain(
       'El formulario sigue abierto para reintentar.',
     )
-    expect((screen.getByLabelText('Nombre del ejercicio') as HTMLInputElement).value).toBe('Imagen local')
+    expect((screen.getByLabelText('Nombre del ejercicio en español') as HTMLInputElement).value).toBe('Imagen local')
     expect(services.makeCustomExercise).toHaveBeenCalledTimes(1)
 
     fireEvent.click(screen.getByRole('button', { name: 'Guardar ejercicio' }))

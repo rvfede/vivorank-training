@@ -17,7 +17,7 @@ import { duplicateRoutine } from '../application/routines/duplicate-routine'
 import { getRoutine } from '../application/routines/get-routine'
 import { listRoutines } from '../application/routines/list-routines'
 import { saveRoutine } from '../application/routines/save-routine'
-import type { CatalogExercise, ExerciseObjective, LocalizedExerciseDescription, Routine } from '../domain/model'
+import type { CatalogExercise, ExerciseObjective, LocalizedExerciseDescription, LocalizedExerciseNames, LocalizedRoutineName, Routine } from '../domain/model'
 import type { PreferenceKey, PreferenceValues } from '../application/ports/repositories'
 
 const ids = new CryptoIdGenerator()
@@ -30,13 +30,13 @@ export const makeRoutineEntry = (exerciseId: string, position: number, configura
 export const saveRoutineDraft = (routine: Routine) =>
   saveRoutine(repositories.routines, repositories.exercises, routine)
 export const removeRoutine = (id: string) => deleteRoutine(repositories.routines, id)
-export const copyRoutine = (id: string, copyLabel: string) =>
+export const copyRoutine = (id: string, copyLabel: LocalizedRoutineName) =>
   duplicateRoutine(repositories.routines, ids, id, copyLabel)
 
 export const loadExercises = () => listExercises(repositories.exercises)
 export const loadExercise = (id: string) => getExercise(repositories.exercises, id)
-export const makeCustomExercise = (name: string, description?: LocalizedExerciseDescription, objectives?: readonly ExerciseObjective[]) =>
-  createCustomExercise(repositories.exercises, ids, name, description, objectives)
+export const makeCustomExercise = (names: LocalizedExerciseNames, description?: LocalizedExerciseDescription, objectives?: readonly ExerciseObjective[]) =>
+  createCustomExercise(repositories.exercises, ids, names, description, objectives)
 export const saveCatalogExercise = (exercise: CatalogExercise) =>
   saveExercise(repositories.exercises, exercise)
 export const removeCatalogExercise = (id: string) => deleteExercise(repositories.exercises, id)

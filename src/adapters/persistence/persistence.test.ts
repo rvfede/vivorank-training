@@ -83,7 +83,7 @@ class MemoryTable<T extends RecordShape> {
 }
 
 class MemoryTrainingDatabase {
-  readonly routines = new MemoryTable<{ id: string; name: string; entries: readonly unknown[]; createdAt: string; updatedAt: string }>('id')
+  readonly routines = new MemoryTable<{ id: string; name: { es: string; en: string }; entries: readonly unknown[]; createdAt: string; updatedAt: string }>('id')
   readonly exercises = new MemoryTable<Record<string, unknown>>('id')
   readonly images = new MemoryTable<{ id: string; exerciseId: string; blob: Blob; mimeType: string; byteLength: number; createdAt: string }>('id')
   readonly preferences = new MemoryTable<{ key: string; value: string | boolean }>('key')
@@ -164,7 +164,7 @@ describe('repositorios Dexie y siembra transaccional', () => {
       id: firstSeed.id,
       source: 'seed',
       seedNames: firstSeed.seedNames,
-      customName: 'Sentadilla propia',
+      customNames: { es: 'Sentadilla propia', en: 'Personal squat' },
       imageId: 'image-personal',
       createdAt: '2026-12-01T00:00:00.000Z',
       updatedAt: '2026-12-02T00:00:00.000Z',
@@ -184,7 +184,7 @@ describe('repositorios Dexie y siembra transaccional', () => {
     const stored = await new DexieExerciseRepository(db).get(firstSeed.id)
 
     expect(result.insertedCount).toBe(42)
-    expect(stored).toMatchObject({ customName: 'Sentadilla propia', imageId: 'image-personal' })
+    expect(stored).toMatchObject({ customNames: { es: 'Sentadilla propia', en: 'Personal squat' }, imageId: 'image-personal' })
     expect(await new DexieImageRepository(db).getForExercise(firstSeed.id)).toMatchObject({
       id: 'image-personal',
       byteLength: 8,
@@ -199,7 +199,7 @@ describe('repositorios Dexie y siembra transaccional', () => {
       id: 'seed-squat',
       source: 'seed',
       seedNames: seedExercises[0]!.seedNames,
-      customName: 'Squat de la usuaria',
+      customNames: { es: 'Sentadilla de la usuaria', en: 'User squat' },
       imageId: 'image-custom',
     })
     await memory.images.put({
@@ -222,7 +222,7 @@ describe('repositorios Dexie y siembra transaccional', () => {
 
     expect(result).toMatchObject({ initialized: false, insertedCount: 0, revision: '1.0' })
     expect(await exercises.get('seed-squat')).toMatchObject({
-      customName: 'Squat de la usuaria',
+      customNames: { es: 'Sentadilla de la usuaria', en: 'User squat' },
       imageId: 'image-custom',
     })
     expect(await new DexieImageRepository(db).getForExercise('seed-squat')).toMatchObject({
@@ -252,15 +252,15 @@ describe('repositorios Dexie y siembra transaccional', () => {
     const exercise: CatalogExercise = {
       id: 'custom-1',
       source: 'custom',
-      customName: 'Mi ejercicio',
+      customNames: { es: 'Mi ejercicio', en: 'My exercise' },
     }
     const exercises = new DexieExerciseRepository(db)
     await exercises.save(exercise)
-    await exercises.save({ ...exercise, customName: 'Nombre actualizado' })
+    await exercises.save({ ...exercise, customNames: { es: 'Nombre actualizado', en: 'Updated name' } })
     const routines = new DexieRoutineRepository(db)
     const routine: Routine = {
       id: 'routine-1',
-      name: 'Rutina',
+      name: { es: 'Rutina', en: 'Routine' },
       entries: [{
         id: 'entry-1',
         exerciseId: exercise.id,
@@ -274,7 +274,7 @@ describe('repositorios Dexie y siembra transaccional', () => {
     await routines.save(routine)
 
     expect(await new DexieExerciseRepository(db).get(exercise.id)).toMatchObject({
-      customName: 'Nombre actualizado',
+      customNames: { es: 'Nombre actualizado', en: 'Updated name' },
     })
     await expect(deleteExercise(exercises, exercise.id)).resolves.toEqual({
       deleted: false,
@@ -308,13 +308,13 @@ describe('repositorios Dexie y siembra transaccional', () => {
     const exercise = await createCustomExercise(
       new DexieExerciseRepository(db),
       { createId: () => 'c383e575-faa8-48fb-8249-f65acf96de95' },
-      'Peso muerto',
+      { es: 'Peso muerto', en: 'Deadlift' },
     )
 
     expect(exercise).toEqual({
       id: 'c383e575-faa8-48fb-8249-f65acf96de95',
       source: 'custom',
-      customName: 'Peso muerto',
+      customNames: { es: 'Peso muerto', en: 'Deadlift' },
     })
     expect(await new DexieExerciseRepository(db).get(exercise.id)).toEqual(exercise)
   })
@@ -347,10 +347,10 @@ describe('repositorios Dexie y siembra transaccional', () => {
       return () => `image-${++id}`
     })())
     const exercises = new DexieExerciseRepository(db)
-    await exercises.save({ id: 'png-exercise', source: 'custom', customName: 'PNG' })
-    await exercises.save({ id: 'webp-exercise', source: 'custom', customName: 'WebP' })
-    await exercises.save({ id: 'svg-exercise', source: 'custom', customName: 'SVG' })
-    await exercises.save({ id: 'large-exercise', source: 'custom', customName: 'Large' })
+    await exercises.save({ id: 'png-exercise', source: 'custom', customNames: { es: 'PNG', en: 'PNG' } })
+    await exercises.save({ id: 'webp-exercise', source: 'custom', customNames: { es: 'WebP', en: 'WebP' } })
+    await exercises.save({ id: 'svg-exercise', source: 'custom', customNames: { es: 'SVG', en: 'SVG' } })
+    await exercises.save({ id: 'large-exercise', source: 'custom', customNames: { es: 'Grande', en: 'Large' } })
     const png = new Blob([
       new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).buffer,
     ], { type: 'image/png' })

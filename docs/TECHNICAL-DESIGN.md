@@ -89,14 +89,15 @@ ExerciseRecord
   id: string                 // IDs seed del manifiesto; UUID para ejercicios propios
   source: "seed" | "custom"  // interno; no requiere distinción visual
   seedNames?: { es: string, en: string }
+  customNames?: { es: string, en: string } // nombres propios por idioma; requeridos para source=custom
   description?: { es: string, en: string } // indicación general del ejercicio
-  customName?: string        // si existe, se muestra igual en ambos idiomas
   imageId?: string
   createdAt, updatedAt: ISO date
 
 RoutineRecord
   id: string
-  name: string
+  name: { es: string, en: string }
+  referenceUrl?: string      // fuente o video de referencia
   description?: { es: string, en: string }
   recommendedDaysPerWeek?: integer  // 1..7
   restDayBetweenSessions?: boolean
@@ -123,7 +124,7 @@ ImageRecord
 
 Tiempos, descansos e indicaciones particulares pertenecen a `RoutineEntry`; el catálogo puede aportar una descripción general reutilizable. Las indicaciones propias de una incorporación tienen prioridad durante la sesión. Por eso el mismo ejercicio puede tener configuraciones distintas en distintas rutinas o aparecer más de una vez.
 
-Los nombres y descripciones seed bilingües se copian del manifiesto a la base al inicializar. `displayName(exercise, locale)` usa `customName` si existe; si no, usa `seedNames[locale]`. Renombrar establece un solo nombre propio; cambiar solo la imagen no lo hace. Al comenzar una sesión se resuelven y congelan nombres, imágenes e indicaciones.
+Los nombres y descripciones seed bilingües se copian del manifiesto a la base al inicializar. `displayExerciseName(exercise, locale)` usa `customNames[locale]` si existe y, si no, `seedNames[locale]`. Nombres y descripciones de ejercicios, nombres y descripciones de rutinas, e indicaciones de cada incorporación tienen campos independientes para `es` y `en`; los editores presentan ambos idiomas. Los ejercicios propios requieren ambos nombres; la descripción y las indicaciones son opcionales. Los objetivos se guardan como identificadores comunes y sus etiquetas se localizan en la interfaz. Cambiar solo la imagen no cambia los textos. Al comenzar una sesión se resuelven y congelan los nombres de ejercicios, junto con imágenes e indicaciones; el nombre localizado de la rutina y su URL de referencia se conservan en su instantánea.
 
 Las imágenes se guardan como `Blob` en IndexedDB. La UI crea URLs de objeto mientras se muestran y las revoca al desmontar o cambiar imagen. La V1 acepta JPEG, PNG y WebP, rechaza SVG y limita cada archivo a 10 MiB. Consultar `navigator.storage.estimate()` si está disponible y manejar `QuotaExceededError`. El manifiesto actual no contiene imágenes iniciales autorizadas.
 
@@ -147,13 +148,13 @@ Flujo `initializeCatalogIfNeeded`:
 4. Actualizar la revisión después de cada migración dentro de la misma transacción.
 5. Si falla cualquier escritura, abortar el commit, informar y permitir reintento.
 
-La marca y los 51 ejercicios deben confirmarse juntos en una instalación nueva. Las operaciones bulk de Dexie deben ejecutarse dentro de una transacción explícita: fuera de ella, `bulkAdd` puede dejar elementos parciales si una escritura falla. ([Dexie: transacciones](https://dexie.org/docs/Transaction/Transaction), [Dexie: `bulkAdd`](https://dexie.org/docs/Table/Table.bulkAdd%28%29))
+La marca y los ejercicios del manifiesto deben confirmarse juntos en una instalación nueva. Las operaciones bulk de Dexie deben ejecutarse dentro de una transacción explícita: fuera de ella, `bulkAdd` puede dejar elementos parciales si una escritura falla. ([Dexie: transacciones](https://dexie.org/docs/Transaction/Transaction), [Dexie: `bulkAdd`](https://dexie.org/docs/Table/Table.bulkAdd%28%29))
 
-La ampliación 1.0→1.1 añade los 13 IDs declarados; la ampliación 1.1→1.2 añade otros ocho. La migración 1.2→1.3 completa las descripciones ausentes en los ejercicios existentes sin restaurar ejercicios eliminados.
+La ampliación 1.0→1.1 añade los 13 IDs declarados; la ampliación 1.1→1.2 añade otros ocho. La migración 1.2→1.3 completa las descripciones ausentes en los ejercicios existentes, y la 1.3→1.4 completa sus objetivos sin restaurar ejercicios eliminados. La ampliación 1.4→1.5 inserta los 14 nuevos IDs del circuito tenístico sin sobrescribir ejercicios existentes. La base Dexie v3 guarda nombres de rutina y nombres propios de ejercicios como pares localizados; los valores antiguos se copian a ambos idiomas durante la migración para preservar el texto existente.
 
 ### 5.1. Semillas de rutinas editoriales
 
-Las rutinas editoriales se declaran como contenido local. `DexieRoutineSeedRepository` verifica sus referencias a ejercicios e inserta cada rutina y el marcador `meta.routineSeed:<id>` dentro de una transacción. Si ya existe la rutina se conserva; un marcador existente evita restaurar una rutina que el usuario modificó o eliminó. La migración de presentación `meta.routineSeedMetadata:v1:<id>` llena una sola vez únicamente los campos de descripción y frecuencia que falten, preservando el resto de la rutina y respetando cambios posteriores del usuario. Si el usuario borró uno de los ejercicios requeridos, se omite la rutina en esa apertura y no se restaura el ejercicio. Nuevas rutinas usan IDs y marcadores propios. La descripción localizada y la frecuencia orientativa se persisten con la rutina y se copian al duplicar.
+Las rutinas editoriales se declaran como contenido local. `DexieRoutineSeedRepository` verifica sus referencias a ejercicios e inserta cada rutina y el marcador `meta.routineSeed:<id>` dentro de una transacción. Si ya existe la rutina se conserva; un marcador existente evita restaurar una rutina que el usuario modificó o eliminó. La migración de presentación `meta.routineSeedMetadata:v3:<id>` completa una sola vez traducciones editoriales y metadatos ausentes, y actualiza nombres seed solo cuando siguen iguales a un nombre editorial conocido, preservando ediciones del usuario. Si el usuario borró uno de los ejercicios requeridos, se omite la rutina en esa apertura y no se restaura el ejercicio. Nuevas rutinas usan IDs y marcadores propios. Nombres, descripción, URL, frecuencia orientativa y descanso entre sesiones se persisten con la rutina y se copian al duplicar.
 
 La primera rutina contiene 14 estaciones de calentamiento: 10 s de trabajo, 11 descansos de 20 s y 2 de 30 s, para 7:00 exactos. El circuito principal contiene 12 vueltas de tres estaciones dinámicas y una de fuerza; son 48 estaciones de 8 s de trabajo y 24 s de pausa, salvo que se omite la pausa final. Duración: 25:12 de circuito y 32:12 total.
 

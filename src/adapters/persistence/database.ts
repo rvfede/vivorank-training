@@ -59,6 +59,43 @@ export class TrainingDatabase extends Dexie {
       .upgrade(async (transaction) => {
         await transaction.table('meta').put({ key: 'schemaVersion', value: 2 })
       })
+
+    this.version(3)
+      .stores({
+        routines: '&id, updatedAt',
+        exercises: '&id, source',
+        images: '&id, &exerciseId',
+        preferences: '&key',
+        meta: '&key',
+      })
+      .upgrade(async (transaction) => {
+        const routinesTable = transaction.table('routines')
+        const routineRecords = await routinesTable.toArray() as Array<Record<string, unknown>>
+        for (const record of routineRecords) {
+          if (typeof record.name !== 'string') continue
+          await routinesTable.put({
+            ...record,
+            name: { es: record.name, en: record.name },
+          })
+        }
+
+        const exercisesTable = transaction.table('exercises')
+        const exerciseRecords = await exercisesTable.toArray() as Array<Record<string, unknown>>
+        for (const record of exerciseRecords) {
+          if (typeof record.customName !== 'string') continue
+          const { customName, ...exercise } = record
+          const seedNames = record.seedNames as { es?: unknown; en?: unknown } | undefined
+          const isSeedLabel = record.source === 'seed' &&
+            (customName === seedNames?.es || customName === seedNames?.en)
+          const customNames = record.customNames ?? (isSeedLabel ? undefined : { es: customName, en: customName })
+          await exercisesTable.put({
+            ...exercise,
+            ...(customNames === undefined ? {} : { customNames }),
+          })
+        }
+
+        await transaction.table('meta').put({ key: 'schemaVersion', value: 3 })
+      })
   }
 }
 

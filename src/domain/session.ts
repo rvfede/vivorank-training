@@ -14,6 +14,7 @@ import type {
   WorkoutPhase,
 } from './model'
 import { calculateRoutineDurationSeconds } from './routine'
+import { displayExerciseName } from './exercise'
 import { assertValidRoutineForStart, DomainValidationError, validateRoutine } from './validation'
 
 export interface CreateSessionInput {
@@ -26,8 +27,7 @@ export interface CreateSessionInput {
 }
 
 export function resolveExerciseName(exercise: CatalogExercise, locale: ExerciseLocale): string {
-  if (exercise.customName !== undefined) return exercise.customName
-  return exercise.source === 'seed' ? exercise.seedNames[locale] : exercise.customName
+  return displayExerciseName(exercise, locale)
 }
 
 export function createRoutineSnapshot(
@@ -70,7 +70,8 @@ export function createRoutineSnapshot(
 
   return {
     id: routine.id,
-    name: routine.name,
+    name: { ...routine.name },
+    ...(routine.referenceUrl === undefined ? {} : { referenceUrl: routine.referenceUrl }),
     ...(routine.description === undefined ? {} : { description: { ...routine.description } }),
     ...(routine.recommendedDaysPerWeek === undefined ? {} : { recommendedDaysPerWeek: routine.recommendedDaysPerWeek }),
     ...(routine.restDayBetweenSessions === undefined ? {} : { restDayBetweenSessions: routine.restDayBetweenSessions }),
@@ -82,6 +83,7 @@ export function buildWorkoutPhases(routine: RoutineSnapshot): WorkoutPhase[] {
   const unvalidatedRoutine: Routine = {
     id: routine.id,
     name: routine.name,
+    ...(routine.referenceUrl === undefined ? {} : { referenceUrl: routine.referenceUrl }),
     entries: routine.entries,
   }
   const issues = validateRoutine(unvalidatedRoutine)
@@ -187,6 +189,7 @@ export function createTrainingSession(input: CreateSessionInput): TrainingSessio
 
   return {
     id: input.id,
+    locale: input.locale,
     routine,
     phases,
     plannedDurationSeconds: calculateRoutineDurationSeconds(input.routine),

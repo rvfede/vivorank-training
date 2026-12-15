@@ -1,19 +1,19 @@
 import { DomainValidationError, validateCatalogExercise } from '../../domain/validation'
-import type { CatalogExercise, ExerciseObjective, LocalizedExerciseDescription } from '../../domain/model'
+import type { CatalogExercise, ExerciseObjective, LocalizedExerciseDescription, LocalizedExerciseNames } from '../../domain/model'
 import type { ExerciseRepository } from '../ports/repositories'
 import type { IdGenerator } from '../ports/id-generator'
 
 export async function createCustomExercise(
   repository: ExerciseRepository,
   ids: IdGenerator,
-  customName: string,
+  customNames: LocalizedExerciseNames,
   description?: LocalizedExerciseDescription,
   objectives?: readonly ExerciseObjective[],
 ): Promise<CatalogExercise> {
   const exercise: CatalogExercise = {
     id: ids.createId(),
     source: 'custom',
-    customName,
+    customNames,
     ...(description === undefined ? {} : { description }),
     ...(objectives === undefined ? {} : { objectives: [...objectives] }),
   }

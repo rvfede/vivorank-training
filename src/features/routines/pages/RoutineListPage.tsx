@@ -32,8 +32,8 @@ export function RoutineListPage({ locale }: RoutineListPageProps) {
 
   const onDelete = async (routine: Routine) => {
     const question = locale === 'es'
-      ? `¿Eliminar «${routine.name}»? Esta acción no se puede deshacer.`
-      : `Delete “${routine.name}”? This action cannot be undone.`
+      ? `¿Eliminar «${routine.name.es}»? Esta acción no se puede deshacer.`
+      : `Delete “${routine.name.en}”? This action cannot be undone.`
     if (!window.confirm(question)) return
     try {
       await removeRoutine(routine.id)
@@ -46,7 +46,7 @@ export function RoutineListPage({ locale }: RoutineListPageProps) {
 
   const onDuplicate = async (routine: Routine) => {
     try {
-      const copy = await copyRoutine(routine.id, locale === 'es' ? '— copia' : '— copy')
+      const copy = await copyRoutine(routine.id, { es: '— copia', en: '— copy' })
       if (copy) setRoutines((current) => [...current, copy])
       setError(null)
     } catch {
@@ -60,7 +60,7 @@ export function RoutineListPage({ locale }: RoutineListPageProps) {
         create: 'Crear rutina', library: 'Explorar ejercicios', emptyTitle: 'Tu primera rutina empieza aquí',
         emptyBody: 'Combina ejercicios y define tiempos, series y descansos para crear una secuencia propia.',
         emptyAction: 'Crear mi primera rutina', exercises: (n: number) => `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}`,
-        duration: 'Duración estimada', frequency: 'Frecuencia orientativa', edit: 'Editar', duplicate: 'Duplicar', delete: 'Eliminar', start: 'Iniciar rutina',
+        duration: 'Duración estimada', frequency: 'Frecuencia orientativa', reference: 'Ver referencia', edit: 'Editar', duplicate: 'Duplicar', delete: 'Eliminar', start: 'Iniciar rutina',
         loading: 'Cargando rutinas…', loadError: 'No se pudieron cargar las rutinas. Comprueba el almacenamiento local y vuelve a intentarlo.',
         saveError: 'No se pudo completar la acción. Tus datos guardados se conservaron.',
         startError: 'No se pudo iniciar la rutina. Comprueba los datos guardados e inténtalo de nuevo.',
@@ -72,7 +72,7 @@ export function RoutineListPage({ locale }: RoutineListPageProps) {
         create: 'Create routine', library: 'Browse exercises', emptyTitle: 'Your first routine starts here',
         emptyBody: 'Combine exercises and set work, sets, and rest times to build your own sequence.',
         emptyAction: 'Create my first routine', exercises: (n: number) => `${n} ${n === 1 ? 'exercise' : 'exercises'}`,
-        duration: 'Estimated duration', frequency: 'General frequency guide', edit: 'Edit', duplicate: 'Duplicate', delete: 'Delete', start: 'Start routine',
+        duration: 'Estimated duration', frequency: 'General frequency guide', reference: 'View reference', edit: 'Edit', duplicate: 'Duplicate', delete: 'Delete', start: 'Start routine',
         loading: 'Loading routines…', loadError: 'Routines could not be loaded. Check local storage and try again.',
         saveError: 'The action could not be completed. Your saved data was preserved.',
         startError: 'The routine could not be started. Check saved data and try again.',
@@ -115,8 +115,9 @@ export function RoutineListPage({ locale }: RoutineListPageProps) {
             return (
               <article className="routine-card" key={routine.id}>
                 <div className="card-topline"><span className="phase-dot" aria-hidden="true" /> <span>{text.exercises(routine.entries.length)}</span></div>
-                <h2>{routine.name}</h2>
+                <h2>{routine.name[locale]}</h2>
                 {description?.trim() && <p className="routine-card-description">{description}</p>}
+                {routine.referenceUrl && <p><a className="button button-quiet" href={routine.referenceUrl} target="_blank" rel="noreferrer">{text.reference}<span className="visually-hidden">: {routine.name[locale]}</span></a></p>}
                 <dl className="routine-metadata">
                   <div><dt>{text.duration}</dt><dd className="tabular-nums">{duration}</dd></div>
                   {routine.recommendedDaysPerWeek !== undefined && (

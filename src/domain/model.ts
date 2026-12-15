@@ -3,22 +3,22 @@ export type { ExerciseObjective } from './exercise-objectives'
 export type ExerciseLocale = 'es' | 'en'
 export const INITIAL_PREPARATION_SECONDS = 10
 
-export interface LocalizedExerciseNames {
+export interface LocalizedTextPair {
   readonly es: string
   readonly en: string
 }
 
-export interface LocalizedExerciseDescription {
-  readonly es: string
-  readonly en: string
-}
+export type LocalizedExerciseNames = LocalizedTextPair
+export type LocalizedExerciseDescription = LocalizedTextPair
+export type LocalizedRoutineName = LocalizedTextPair
+export type LocalizedRoutineDescription = LocalizedTextPair
 
 export type CatalogExercise =
   | {
       readonly id: string
       readonly source: 'seed'
       readonly seedNames: LocalizedExerciseNames
-      readonly customName?: string
+      readonly customNames?: LocalizedExerciseNames
       readonly imageId?: string
       readonly description?: LocalizedExerciseDescription
       readonly objectives?: readonly ExerciseObjective[]
@@ -26,7 +26,7 @@ export type CatalogExercise =
   | {
       readonly id: string
       readonly source: 'custom'
-      readonly customName: string
+      readonly customNames: LocalizedExerciseNames
       readonly imageId?: string
       readonly description?: LocalizedExerciseDescription
       readonly objectives?: readonly ExerciseObjective[]
@@ -45,14 +45,10 @@ export interface RoutineEntry {
   readonly restAfterSeconds: number
 }
 
-export interface LocalizedRoutineDescription {
-  readonly es: string
-  readonly en: string
-}
-
 export interface Routine {
   readonly id: string
-  readonly name: string
+  readonly name: LocalizedRoutineName
+  readonly referenceUrl?: string
   readonly description?: LocalizedRoutineDescription
   readonly recommendedDaysPerWeek?: number
   readonly restDayBetweenSessions?: boolean
@@ -80,7 +76,8 @@ export interface RoutineEntrySnapshot extends RoutineEntry {
 
 export interface RoutineSnapshot {
   readonly id: string
-  readonly name: string
+  readonly name: LocalizedRoutineName
+  readonly referenceUrl?: string
   readonly description?: LocalizedRoutineDescription
   readonly recommendedDaysPerWeek?: number
   readonly restDayBetweenSessions?: boolean
@@ -144,6 +141,7 @@ export interface SessionPhaseVisit {
 
 export interface TrainingSession {
   readonly id: string
+  readonly locale: ExerciseLocale
   readonly routine: RoutineSnapshot
   readonly phases: readonly WorkoutPhase[]
   readonly plannedDurationSeconds: number

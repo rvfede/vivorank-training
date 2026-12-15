@@ -141,7 +141,7 @@ export function AppShell({ locale }: AppShellProps) {
           <NavLink to="/library" onClick={confirmNavigation}>{text.library}</NavLink>
           <NavLink to="/preferences" onClick={confirmNavigation}>{text.preferences}</NavLink>
           {activeWorkout && <NavLink to={`/workout/${encodeURIComponent(activeWorkout.routine.id)}`}>
-            {locale === 'es' ? `Sesión: ${activeWorkout.routine.name}` : `Session: ${activeWorkout.routine.name}`}
+            {locale === 'es' ? `Sesión: ${activeWorkout.routine.name.es}` : `Session: ${activeWorkout.routine.name.en}`}
           </NavLink>}
         </nav>
       </header>

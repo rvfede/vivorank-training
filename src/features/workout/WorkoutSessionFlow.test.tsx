@@ -22,7 +22,7 @@ vi.mock('../../app/services', () => services)
 
 const routine: Routine = {
   id: 'routine-1',
-  name: 'Circuito en casa',
+  name: { es: 'Circuito en casa', en: 'At-home circuit' },
   entries: [{
     id: 'entry-1',
     exerciseId: 'exercise-1',
@@ -36,7 +36,7 @@ const routine: Routine = {
 const exercise: CatalogExercise = {
   id: 'exercise-1',
   source: 'custom',
-  customName: 'Sentadilla',
+  customNames: { es: 'Sentadilla', en: 'Squat' },
 }
 
 function renderWorkoutFlow() {

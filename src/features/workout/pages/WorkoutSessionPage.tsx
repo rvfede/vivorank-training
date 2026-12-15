@@ -153,7 +153,8 @@ export function WorkoutSessionPage({ locale }: { readonly locale: Locale }) {
       <header className="workout-heading">
         <div>
           <p className="eyebrow">VIVORANK TRAINING</p>
-          <h1 id="page-title">{session.routine.name}</h1>
+          <h1 id="page-title">{session.routine.name[locale]}</h1>
+          {session.routine.referenceUrl && <a className="button button-quiet" href={session.routine.referenceUrl} target="_blank" rel="noreferrer">{locale === 'es' ? 'Video de referencia' : 'Reference video'}</a>}
         </div>
       </header>
 

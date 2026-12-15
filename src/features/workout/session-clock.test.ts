@@ -56,8 +56,8 @@ function makeSession(entries: readonly RoutineEntry[]): TrainingSession {
   const exerciseIds = [...new Set(entries.map((entry) => entry.exerciseId))]
   return createTrainingSession({
     id: 'test-session',
-    routine: { id: 'test-routine', name: 'Test routine', entries },
-    catalog: exerciseIds.map((id) => ({ id, source: 'custom', customName: id })),
+    routine: { id: 'test-routine', name: { es: 'Rutina de prueba', en: 'Test routine' }, entries },
+    catalog: exerciseIds.map((id) => ({ id, source: 'custom', customNames: { es: id, en: id } })),
     locale: 'en',
   })
 }

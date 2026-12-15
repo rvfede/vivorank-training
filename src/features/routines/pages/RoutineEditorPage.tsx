@@ -68,7 +68,12 @@ export function RoutineEditorPage({ locale, mode }: RoutineEditorPageProps) {
     [routine?.entries],
   )
   let durationSeconds = 0
-  try { if (routine) durationSeconds = calculateRoutineDurationSeconds({ ...routine, name: routine.name.trim() || 'routine' }) } catch { /* Invalid values remain editable. */ }
+  try {
+    if (routine) durationSeconds = calculateRoutineDurationSeconds({
+      ...routine,
+      name: { es: routine.name.es.trim() || 'routine', en: routine.name.en.trim() || 'routine' },
+    })
+  } catch { /* Invalid values remain editable. */ }
 
   const updateRoutine = (next: Routine) => {
     setRoutine(next)
@@ -76,16 +81,21 @@ export function RoutineEditorPage({ locale, mode }: RoutineEditorPageProps) {
     markDirty(key, original ? JSON.stringify(next) !== JSON.stringify(original) : true)
   }
 
-  const updateDescription = (value: string) => {
+  const updateDescription = (language: 'es' | 'en', value: string) => {
     if (!routine) return
     updateRoutine({
       ...routine,
       description: {
         es: routine.description?.es ?? '',
         en: routine.description?.en ?? '',
-        [locale]: value,
+        [language]: value,
       },
     })
+  }
+
+  const updateName = (language: 'es' | 'en', value: string) => {
+    if (!routine) return
+    updateRoutine({ ...routine, name: { ...routine.name, [language]: value } })
   }
 
   const updateRecommendedDays = (value: string) => {
@@ -124,7 +134,12 @@ export function RoutineEditorPage({ locale, mode }: RoutineEditorPageProps) {
   const onSave = async () => {
     if (!routine) return
     try {
-      await saveRoutineDraft({ ...routine, name: routine.name.trim(), entries: orderedEntries })
+      await saveRoutineDraft({
+        ...routine,
+        name: { es: routine.name.es.trim(), en: routine.name.en.trim() },
+        referenceUrl: routine.referenceUrl?.trim() || undefined,
+        entries: orderedEntries,
+      })
       clearDraft(key)
       setError(null)
       navigate('/')
@@ -146,26 +161,28 @@ export function RoutineEditorPage({ locale, mode }: RoutineEditorPageProps) {
   const text = locale === 'es'
     ? {
         titleNew: 'Crear rutina', titleEdit: 'Editar rutina', intro: 'Define el nombre y ordena cada incorporación con sus propios tiempos.',
-        name: 'Nombre de la rutina', namePlaceholder: 'Por ejemplo, movilidad de la mañana', estimate: 'Duración estimada',
-        description: 'Descripción breve', descriptionPlaceholder: 'Explica el objetivo y la estructura de la rutina.',
+        nameEs: 'Nombre de la rutina en español', nameEn: 'Nombre de la rutina en inglés', namePlaceholderEs: 'Por ejemplo, movilidad de la mañana', namePlaceholderEn: 'Por ejemplo, morning mobility', estimate: 'Duración estimada',
+        referenceUrl: 'URL de referencia (opcional)', referenceUrlPlaceholder: 'https://…', referenceUrlHint: 'Puedes enlazar el video de referencia u otra fuente.',
+        descriptionEs: 'Descripción en español', descriptionEn: 'Descripción en inglés', descriptionPlaceholderEs: 'Explica el objetivo y la estructura de la rutina.', descriptionPlaceholderEn: 'Describe the goal and structure of the routine.',
         daysPerWeek: 'Días recomendados por semana', restBetweenDays: 'Dejar al menos un día de descanso entre sesiones',
         entries: 'Ejercicios de la rutina', add: 'Agregar ejercicio', empty: 'Todavía no agregaste ejercicios. Puedes guardar la rutina como borrador y completarla después.',
         work: 'Duración de serie', sets: 'Series', restSets: 'Descanso entre series', restAfter: 'Descanso posterior',
         up: 'Subir', down: 'Bajar', configure: 'Configurar', remove: 'Quitar', cancel: 'Cancelar', save: 'Guardar rutina',
         loading: 'Cargando editor…', loadError: 'No se pudo abrir esta rutina desde el almacenamiento local.',
-        saveError: 'No se pudo guardar. El borrador sigue disponible para reintentar.', invalid: 'Revisa el nombre, los tiempos y que los días recomendados estén entre 1 y 7.',
+        saveError: 'No se pudo guardar. El borrador sigue disponible para reintentar.', invalid: 'Completa el nombre en ambos idiomas, revisa la URL y los tiempos, y asegúrate de que los días recomendados estén entre 1 y 7.',
         seconds: 's',
       }
     : {
         titleNew: 'Create routine', titleEdit: 'Edit routine', intro: 'Name your routine and arrange entries with their own timing.',
-        name: 'Routine name', namePlaceholder: 'For example, morning mobility', estimate: 'Estimated duration',
-        description: 'Short description', descriptionPlaceholder: 'Explain the goal and structure of the routine.',
+        nameEs: 'Routine name in Spanish', nameEn: 'Routine name in English', namePlaceholderEs: 'For example, movilidad de la mañana', namePlaceholderEn: 'For example, morning mobility', estimate: 'Estimated duration',
+        referenceUrl: 'Reference URL (optional)', referenceUrlPlaceholder: 'https://…', referenceUrlHint: 'Link to a reference video or another source.',
+        descriptionEs: 'Description in Spanish', descriptionEn: 'Description in English', descriptionPlaceholderEs: 'Describe the goal and structure of the routine in Spanish.', descriptionPlaceholderEn: 'Explain the goal and structure of the routine.',
         daysPerWeek: 'Recommended days per week', restBetweenDays: 'Leave at least one recovery day between sessions',
         entries: 'Routine exercises', add: 'Add exercise', empty: 'You have not added exercises yet. You can save this routine as a draft and finish it later.',
         work: 'Set duration', sets: 'Sets', restSets: 'Rest between sets', restAfter: 'Rest after exercise',
         up: 'Move up', down: 'Move down', configure: 'Configure', remove: 'Remove', cancel: 'Cancel', save: 'Save routine',
         loading: 'Loading editor…', loadError: 'This routine could not be opened from local storage.',
-        saveError: 'Could not save. The draft is still available to retry.', invalid: 'Check the name, timings, and make sure recommended days are between 1 and 7.',
+        saveError: 'Could not save. The draft is still available to retry.', invalid: 'Enter the name in both languages, check the URL and timings, and make sure recommended days are between 1 and 7.',
         seconds: 's',
       }
 
@@ -181,10 +198,17 @@ export function RoutineEditorPage({ locale, mode }: RoutineEditorPageProps) {
       ) : <>
         {error && <p className="inline-error" role="alert" id={error === 'invalid' ? 'routine-validation-error' : undefined}>{error === 'load' ? text.loadError : error === 'invalid' ? text.invalid : text.saveError}</p>}
         <div className="editor-form-card">
-          <label className="field-label" htmlFor="routine-name">{text.name}</label>
-          <input id="routine-name" className="text-input" autoComplete="off" required aria-describedby={error === 'invalid' ? 'routine-validation-error' : undefined} value={routine.name} placeholder={text.namePlaceholder} onChange={(event) => updateRoutine({ ...routine, name: event.currentTarget.value })} />
-          <label className="field-label routine-description-label" htmlFor="routine-description">{text.description}</label>
-          <textarea id="routine-description" className="text-input textarea-input" maxLength={300} value={routine.description?.[locale] ?? ''} placeholder={text.descriptionPlaceholder} onChange={(event) => updateDescription(event.currentTarget.value)} />
+          <label className="field-label" htmlFor="routine-name-es">{text.nameEs}</label>
+          <input id="routine-name-es" className="text-input" autoComplete="off" required aria-describedby={error === 'invalid' ? 'routine-validation-error' : undefined} value={routine.name.es} placeholder={text.namePlaceholderEs} onChange={(event) => updateName('es', event.currentTarget.value)} />
+          <label className="field-label routine-description-label" htmlFor="routine-name-en">{text.nameEn}</label>
+          <input id="routine-name-en" className="text-input" autoComplete="off" required aria-describedby={error === 'invalid' ? 'routine-validation-error' : undefined} value={routine.name.en} placeholder={text.namePlaceholderEn} onChange={(event) => updateName('en', event.currentTarget.value)} />
+          <label className="field-label routine-description-label" htmlFor="routine-reference-url">{text.referenceUrl}</label>
+          <input id="routine-reference-url" className="text-input" type="url" inputMode="url" autoComplete="url" value={routine.referenceUrl ?? ''} placeholder={text.referenceUrlPlaceholder} aria-describedby="routine-reference-url-hint" onChange={(event) => updateRoutine({ ...routine, referenceUrl: event.currentTarget.value })} />
+          <p className="muted" id="routine-reference-url-hint">{text.referenceUrlHint}</p>
+          <label className="field-label routine-description-label" htmlFor="routine-description-es">{text.descriptionEs}</label>
+          <textarea id="routine-description-es" className="text-input textarea-input" maxLength={300} value={routine.description?.es ?? ''} placeholder={text.descriptionPlaceholderEs} onChange={(event) => updateDescription('es', event.currentTarget.value)} />
+          <label className="field-label routine-description-label" htmlFor="routine-description-en">{text.descriptionEn}</label>
+          <textarea id="routine-description-en" className="text-input textarea-input" maxLength={300} value={routine.description?.en ?? ''} placeholder={text.descriptionPlaceholderEn} onChange={(event) => updateDescription('en', event.currentTarget.value)} />
           <div className="routine-recommendation-fields">
             <label className="number-field" htmlFor="routine-days-per-week">
               <span>{text.daysPerWeek}</span>

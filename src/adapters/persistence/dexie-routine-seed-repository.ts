@@ -13,7 +13,7 @@ export class DexieRoutineSeedRepository implements RoutineSeedRepository {
 
         for (const routine of routines) {
           const markerKey = `routineSeed:${routine.id}`
-          const metadataMarkerKey = `routineSeedMetadata:v1:${routine.id}`
+          const metadataMarkerKey = `routineSeedMetadata:v3:${routine.id}`
           const marker = await this.db.meta.get(markerKey)
           if (marker?.value === true) {
             const metadataMarker = await this.db.meta.get(metadataMarkerKey)
@@ -21,13 +21,37 @@ export class DexieRoutineSeedRepository implements RoutineSeedRepository {
 
             const existing = await this.db.routines.get(routine.id)
             if (existing) {
+              const legacyCombinedName = `${routine.name.es} / ${routine.name.en}`
+              const knownSeedNames: RoutineRecord['name'][] = [
+                { es: routine.name.es, en: routine.name.es },
+                { es: legacyCombinedName, en: legacyCombinedName },
+              ]
+              if (routine.id === 'seed-tennis-conditioning-30-second-circuit') {
+                knownSeedNames.push(
+                  { es: 'Preparación física para tenis', en: 'Tennis Conditioning' },
+                  { es: 'Preparación física para tenis', en: 'Preparación física para tenis' },
+                  { es: 'Tennis Conditioning', en: 'Tennis Conditioning' },
+                  { es: 'Preparación física para tenis / Tennis Conditioning', en: 'Preparación física para tenis / Tennis Conditioning' },
+                )
+              }
+              const nameIsUnmodifiedSeed = knownSeedNames.some(
+                ({ es, en }) => existing.name.es === es && existing.name.en === en,
+              )
               const missingMetadata: {
+                name?: RoutineRecord['name']
                 description?: RoutineRecord['description']
+                referenceUrl?: string
                 recommendedDaysPerWeek?: number
                 restDayBetweenSessions?: boolean
               } = {}
+              if (nameIsUnmodifiedSeed) {
+                missingMetadata.name = routine.name
+              }
               if (existing.description === undefined && routine.description !== undefined) {
                 missingMetadata.description = routine.description
+              }
+              if (existing.referenceUrl === undefined && routine.referenceUrl !== undefined) {
+                missingMetadata.referenceUrl = routine.referenceUrl
               }
               if (existing.recommendedDaysPerWeek === undefined && routine.recommendedDaysPerWeek !== undefined) {
                 missingMetadata.recommendedDaysPerWeek = routine.recommendedDaysPerWeek

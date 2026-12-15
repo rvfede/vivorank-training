@@ -36,7 +36,7 @@ function makeEntry(
 }
 
 function makeRoutine(entries: readonly RoutineEntry[]): Routine {
-  return { id: 'routine-1', name: 'Sesión', entries }
+  return { id: 'routine-1', name: { es: 'Sesión', en: 'Session' }, entries }
 }
 
 function makeCatalog(entries: readonly RoutineEntry[]): CatalogExercise[] {

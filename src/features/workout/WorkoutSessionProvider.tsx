@@ -187,12 +187,12 @@ export function hasActiveWorkout(snapshot: SessionClockSnapshot | null): boolean
 }
 
 function createSessionFromSnapshot(original: TrainingSession): TrainingSession {
-  const catalogById = new Map<string, { readonly id: string; readonly source: 'custom'; readonly customName: string; readonly imageId?: string }>()
+  const catalogById = new Map<string, { readonly id: string; readonly source: 'custom'; readonly customNames: { readonly es: string; readonly en: string }; readonly imageId?: string }>()
   const entries: Routine['entries'][number][] = original.routine.entries.map(({ exercise, ...entry }) => {
     catalogById.set(exercise.id, {
       id: exercise.id,
       source: 'custom',
-      customName: exercise.name,
+      customNames: { es: exercise.name, en: exercise.name },
       ...(exercise.imageId === undefined ? {} : { imageId: exercise.imageId }),
     })
     return entry
@@ -207,14 +207,15 @@ function createSessionFromSnapshot(original: TrainingSession): TrainingSession {
     id: ids.createId(),
     routine: {
       id: original.routine.id,
-      name: original.routine.name,
+      name: { ...original.routine.name },
+      ...(original.routine.referenceUrl === undefined ? {} : { referenceUrl: original.routine.referenceUrl }),
       ...(original.routine.description === undefined ? {} : { description: { ...original.routine.description } }),
       ...(original.routine.recommendedDaysPerWeek === undefined ? {} : { recommendedDaysPerWeek: original.routine.recommendedDaysPerWeek }),
       ...(original.routine.restDayBetweenSessions === undefined ? {} : { restDayBetweenSessions: original.routine.restDayBetweenSessions }),
       entries,
     },
     catalog: [...catalogById.values()],
-    locale: 'es',
+    locale: original.locale,
     imageSnapshots: images,
   })
 }

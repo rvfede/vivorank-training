@@ -1,5 +1,5 @@
 {
-  "catalogVersion": "1.4",
+  "catalogVersion": "1.5",
   "languages": [
     "es",
     "en"
@@ -152,6 +152,26 @@
         "seed-dead-hang",
         "seed-single-leg-calf-raise",
         "seed-isometric-biceps-curl"
+      ]
+    },
+    {
+      "fromRevision": "1.4",
+      "toRevision": "1.5",
+      "exerciseIds": [
+        "seed-tennis-shadow-forehand",
+        "seed-tennis-hop-split-step",
+        "seed-tennis-shadow-backhand",
+        "seed-tennis-forehand-volley-shadow",
+        "seed-tennis-double-split-step",
+        "seed-tennis-backhand-volley-shadow",
+        "seed-russian-twist",
+        "seed-tennis-crossover-step",
+        "seed-tennis-shadow-backhand-slice",
+        "seed-push-up-shoulder-tap",
+        "seed-tennis-split-step-crossover",
+        "seed-tennis-forehand-single-leg-balance",
+        "seed-tennis-backhand-single-leg-balance",
+        "seed-knee-to-shoulder-crunch"
       ]
     }
   ],
@@ -1004,6 +1024,246 @@
       "objectives": [
         "strength",
         "endurance"
+      ]
+    },
+    {
+      "id": "seed-tennis-shadow-forehand",
+      "name": {
+        "es": "Sombra de derecha",
+        "en": "Shadow forehand"
+      },
+      "description": {
+        "es": "Practicá el golpe de derecha sin pelota y con una raqueta. Alterná las posturas abierta, semiabierta y neutra; sumá split step y recuperación entre golpes.",
+        "en": "Shadow the forehand without a ball, using a tennis racquet. Alternate open, semi-open, and neutral stances; add a split step and recovery between strokes."
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null,
+      "objectives": [
+        "speed",
+        "coordination"
+      ]
+    },
+    {
+      "id": "seed-tennis-hop-split-step",
+      "name": {
+        "es": "Salto y split step alternado",
+        "en": "Alternating hop and split step"
+      },
+      "description": {
+        "es": "Alterná el impulso sobre la pierna derecha y la izquierda y enlazalo con un split step, manteniendo una base amplia.",
+        "en": "Alternate the hop from the right and left leg, linking each with a split step while keeping a wide base."
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null,
+      "objectives": [
+        "speed",
+        "balance",
+        "coordination"
+      ]
+    },
+    {
+      "id": "seed-tennis-shadow-backhand",
+      "name": {
+        "es": "Sombra de revés",
+        "en": "Shadow backhand"
+      },
+      "description": {
+        "es": "Practicá el revés sin pelota y con una raqueta. Alterná las posturas abierta, semiabierta y neutra; sumá split step y recuperación entre golpes.",
+        "en": "Shadow the backhand without a ball, using a tennis racquet. Alternate open, semi-open, and neutral stances; add a split step and recovery between strokes."
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null,
+      "objectives": [
+        "speed",
+        "coordination"
+      ]
+    },
+    {
+      "id": "seed-tennis-forehand-volley-shadow",
+      "name": {
+        "es": "Volea de derecha en sombra",
+        "en": "Shadow forehand volley"
+      },
+      "description": {
+        "es": "Practicá una volea de derecha sin pelota con un movimiento compacto, split step, desplazamiento hacia la pelota imaginaria y recuperación.",
+        "en": "Shadow a forehand volley with a compact swing, split step, movement toward the imagined ball, and recovery."
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null,
+      "objectives": [
+        "speed",
+        "coordination"
+      ]
+    },
+    {
+      "id": "seed-tennis-double-split-step",
+      "name": {
+        "es": "Doble split step",
+        "en": "Double split step"
+      },
+      "description": {
+        "es": "Empezá con los pies juntos, hacé el doble split step y volvé a la posición inicial.",
+        "en": "Start with your feet together, perform the double split step, and return to the starting position."
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null,
+      "objectives": [
+        "speed",
+        "coordination"
+      ]
+    },
+    {
+      "id": "seed-tennis-backhand-volley-shadow",
+      "name": {
+        "es": "Volea de revés en sombra",
+        "en": "Shadow backhand volley"
+      },
+      "description": {
+        "es": "Practicá una volea de revés sin pelota con un movimiento compacto, split step, desplazamiento y recuperación. Alterná voleas altas, medias y bajas.",
+        "en": "Shadow a backhand volley with a compact swing, split step, movement, and recovery. Alternate high, medium, and low volleys."
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null,
+      "objectives": [
+        "speed",
+        "coordination"
+      ]
+    },
+    {
+      "id": "seed-russian-twist",
+      "name": {
+        "es": "Giros rusos",
+        "en": "Russian twists"
+      },
+      "description": {
+        "es": "Sentate con el torso ligeramente inclinado y rotá el tronco de lado a lado. Mantené los pies elevados para aumentar la dificultad o apoyados para facilitarlo.",
+        "en": "Sit with your torso slightly reclined and rotate from side to side. Keep your feet raised to make it harder or on the floor to make it easier."
+      },
+      "editorialGroup": "core",
+      "image": null,
+      "objectives": [
+        "strength"
+      ]
+    },
+    {
+      "id": "seed-tennis-crossover-step",
+      "name": {
+        "es": "Pasos cruzados",
+        "en": "Crossover steps"
+      },
+      "description": {
+        "es": "Practicá el paso cruzado en el lugar. Mantenete bajo, impulsate desde la pierna exterior y conservá el equilibrio al cambiar de dirección.",
+        "en": "Practice crossover steps in place. Stay low, push off the outside leg, and keep your balance as you change direction."
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null,
+      "objectives": [
+        "speed",
+        "balance",
+        "coordination"
+      ]
+    },
+    {
+      "id": "seed-tennis-shadow-backhand-slice",
+      "name": {
+        "es": "Sombra de revés cortado",
+        "en": "Shadow backhand slice"
+      },
+      "description": {
+        "es": "Practicá el revés cortado sin pelota y con una raqueta. Iniciá la rotación del tronco temprano y mantené el equilibrio durante el golpe.",
+        "en": "Shadow a backhand slice with a tennis racquet. Coil your upper body early and stay balanced through the stroke."
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null,
+      "objectives": [
+        "balance",
+        "coordination"
+      ]
+    },
+    {
+      "id": "seed-push-up-shoulder-tap",
+      "name": {
+        "es": "Toques de hombro en plancha alta",
+        "en": "High-plank shoulder taps"
+      },
+      "description": {
+        "es": "Desde una plancha con brazos extendidos, tocá el hombro contrario con cada mano y mantené el tronco y las piernas alineados.",
+        "en": "From a straight-arm plank, tap the opposite shoulder with each hand while keeping your torso and legs aligned."
+      },
+      "editorialGroup": "core",
+      "image": null,
+      "objectives": [
+        "strength",
+        "balance"
+      ]
+    },
+    {
+      "id": "seed-tennis-split-step-crossover",
+      "name": {
+        "es": "Split step y paso cruzado",
+        "en": "Split step and crossover"
+      },
+      "description": {
+        "es": "Hacé un split step y enlazalo con un paso cruzado. Alterná qué pierna pasa adelante y cuál queda atrás, manteniendo el equilibrio.",
+        "en": "Perform a split step followed by a crossover. Alternate which leg crosses in front and behind while staying balanced."
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null,
+      "objectives": [
+        "speed",
+        "balance",
+        "coordination"
+      ]
+    },
+    {
+      "id": "seed-tennis-forehand-single-leg-balance",
+      "name": {
+        "es": "Sombra de derecha en equilibrio a una pierna",
+        "en": "Single-leg forehand shadow"
+      },
+      "description": {
+        "es": "Sombreá la derecha mientras mantenés el equilibrio sobre una pierna. Alterná de lado a mitad del intervalo; para una persona diestra, empezá con la pierna izquierda adelantada y luego usá la derecha.",
+        "en": "Shadow the forehand while balancing on one leg. Switch sides halfway through; a right-handed player starts on the left front leg, then uses the right leg."
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null,
+      "objectives": [
+        "speed",
+        "balance",
+        "coordination"
+      ]
+    },
+    {
+      "id": "seed-tennis-backhand-single-leg-balance",
+      "name": {
+        "es": "Sombra de revés en equilibrio a una pierna",
+        "en": "Single-leg backhand shadow"
+      },
+      "description": {
+        "es": "Sombreá el revés mientras mantenés el equilibrio sobre una pierna. Alterná entre la pierna izquierda y la derecha a mitad del intervalo; podés usar revés a una o dos manos.",
+        "en": "Shadow the backhand while balancing on one leg. Switch from the left to the right leg halfway through; use a one- or two-handed backhand."
+      },
+      "editorialGroup": "cardio-agility",
+      "image": null,
+      "objectives": [
+        "balance",
+        "coordination"
+      ]
+    },
+    {
+      "id": "seed-knee-to-shoulder-crunch",
+      "name": {
+        "es": "Crunch de rodillas al hombro",
+        "en": "Knee-to-shoulder crunch"
+      },
+      "description": {
+        "es": "Empezá con el cuerpo extendido y las piernas elevadas. Flexioná el tronco acercando las rodillas a los hombros y luego volvé a extenderte.",
+        "en": "Start with your body extended and legs raised. Crunch by bringing your knees toward your shoulders, then extend back to the starting position."
+      },
+      "editorialGroup": "core",
+      "image": null,
+      "objectives": [
+        "strength"
       ]
     }
   ]

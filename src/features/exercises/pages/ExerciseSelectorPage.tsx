@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import type { CatalogExercise, Routine, RoutineEntry } from '../../../domain/model'
+import type { CatalogExercise, LocalizedRoutineDescription, Routine, RoutineEntry } from '../../../domain/model'
 import { displayExerciseName } from '../../../domain/exercise'
 import type { Locale } from '../../../app/locale'
 import { useRoutineDrafts } from '../../../app/RoutineDraftProvider'
@@ -9,10 +9,12 @@ import { ExerciseImage } from '../../../shared/components/ExerciseImagePlacehold
 import { useExerciseImageUrls } from '../../../shared/hooks/useExerciseImageUrls'
 
 type Props = { readonly locale: Locale; readonly routineMode: 'new' | 'edit' }
-type EntryConfig = Pick<RoutineEntry, 'workSeconds' | 'setCount' | 'restBetweenSetsSeconds' | 'restAfterSeconds'>
+type EntryConfig = Pick<RoutineEntry, 'workSeconds' | 'setCount' | 'restBetweenSetsSeconds' | 'restAfterSeconds'> & {
+  readonly instructions: LocalizedRoutineDescription
+}
 type RouteState = { readonly exerciseId?: string; readonly entryId?: string }
 
-const DEFAULT_CONFIG: EntryConfig = { workSeconds: 30, setCount: 3, restBetweenSetsSeconds: 15, restAfterSeconds: 45 }
+const DEFAULT_CONFIG: EntryConfig = { workSeconds: 30, setCount: 3, restBetweenSetsSeconds: 15, restAfterSeconds: 45, instructions: { es: '', en: '' } }
 
 export function ExerciseSelectorPage({ locale, routineMode }: Props) {
   const { routineId = '' } = useParams()
@@ -77,9 +79,10 @@ export function ExerciseSelectorPage({ locale, routineMode }: Props) {
     const editedEntry = editingEntryId ? ordered.find((entry) => entry.id === editingEntryId) : undefined
     let entries: RoutineEntry[]
     if (editedEntry) {
-      entries = ordered.map((entry) => entry.id === editedEntry.id ? { ...entry, ...config } : entry)
+      entries = ordered.map((entry) => entry.id === editedEntry.id ? toEntry(entry.id, entry.exerciseId, entry.position, config) : entry)
     } else {
-      entries = [...ordered, makeRoutineEntry(selectedExerciseId, ordered.length, config)]
+      const entry = makeRoutineEntry(selectedExerciseId, ordered.length, config)
+      entries = [...ordered, toEntry(entry.id, entry.exerciseId, entry.position, config)]
     }
     const next: Routine = { ...routineDraft, entries: entries.map((entry, position) => ({ ...entry, position })) }
     setDraft(routineKey, next)
@@ -93,7 +96,7 @@ export function ExerciseSelectorPage({ locale, routineMode }: Props) {
         back: 'Volver al editor', create: 'Crear ejercicio', use: 'Configurar', emptyTitle: 'La biblioteca está vacía',
         empty: 'Agrega un ejercicio propio para continuar. El catálogo no se restaurará automáticamente.',
         configureTitle: 'Configuración en esta rutina', work: 'Duración de serie', sets: 'Cantidad de series',
-        restSets: 'Descanso entre series', restAfter: 'Descanso después del ejercicio', seconds: 's',
+        restSets: 'Descanso entre series', restAfter: 'Descanso después del ejercicio', instructionsEs: 'Indicaciones en español (opcional)', instructionsEn: 'Instructions in English (optional)', instructionsPlaceholderEs: 'Añade indicaciones específicas para esta rutina.', instructionsPlaceholderEn: 'Add cues specific to this routine entry.', seconds: 's',
         add: 'Agregar a la rutina', update: 'Guardar configuración', close: 'Cancelar',
         loadError: 'No se pudo cargar la biblioteca local. Reintenta desde el editor.', draftError: 'No se encontró el borrador en memoria. Vuelve al editor de rutina.',
         invalid: 'La duración debe ser positiva y los descansos no pueden ser negativos.',
@@ -103,7 +106,7 @@ export function ExerciseSelectorPage({ locale, routineMode }: Props) {
         back: 'Back to editor', create: 'Create exercise', use: 'Configure', emptyTitle: 'The library is empty',
         empty: 'Add a custom exercise to continue. The catalog will not be restored automatically.',
         configureTitle: 'Settings for this routine', work: 'Set duration', sets: 'Number of sets',
-        restSets: 'Rest between sets', restAfter: 'Rest after exercise', seconds: 's',
+        restSets: 'Rest between sets', restAfter: 'Rest after exercise', instructionsEs: 'Instructions in Spanish (optional)', instructionsEn: 'Instructions in English (optional)', instructionsPlaceholderEs: 'Añade indicaciones específicas para esta rutina.', instructionsPlaceholderEn: 'Add cues specific to this routine entry.', seconds: 's',
         add: 'Add to routine', update: 'Save settings', close: 'Cancel',
         loadError: 'The local library could not be loaded. Retry from the editor.', draftError: 'The in-memory draft was not found. Return to the routine editor.',
         invalid: 'Duration must be positive and rest times cannot be negative.',
@@ -144,6 +147,10 @@ export function ExerciseSelectorPage({ locale, routineMode }: Props) {
             <NumberInput label={text.restSets} value={config.restBetweenSetsSeconds} minimum={0} unit={text.seconds} describedBy={error === 'invalid' ? 'config-validation-error' : undefined} onChange={(value) => setConfig((current) => ({ ...current, restBetweenSetsSeconds: value }))} />
             <NumberInput label={text.restAfter} value={config.restAfterSeconds} minimum={0} unit={text.seconds} describedBy={error === 'invalid' ? 'config-validation-error' : undefined} onChange={(value) => setConfig((current) => ({ ...current, restAfterSeconds: value }))} />
           </div>
+          <label className="field-label routine-description-label" htmlFor="entry-instructions-es">{text.instructionsEs}</label>
+          <textarea id="entry-instructions-es" className="text-input textarea-input" maxLength={1000} value={config.instructions.es} placeholder={text.instructionsPlaceholderEs} onChange={(event) => setConfig((current) => ({ ...current, instructions: { ...current.instructions, es: event.currentTarget.value } }))} />
+          <label className="field-label routine-description-label" htmlFor="entry-instructions-en">{text.instructionsEn}</label>
+          <textarea id="entry-instructions-en" className="text-input textarea-input" maxLength={1000} value={config.instructions.en} placeholder={text.instructionsPlaceholderEn} onChange={(event) => setConfig((current) => ({ ...current, instructions: { ...current.instructions, en: event.currentTarget.value } }))} />
           <div className="config-panel-actions"><button className="button button-secondary" type="button" onClick={() => { setSelectedExerciseId(null); setEditingEntryId(null); setError(null) }}>{text.close}</button><button className="button button-primary" type="button" onClick={saveConfiguration}>{editingEntryId ? text.update : text.add}</button></div>
         </section>}
       </>}
@@ -157,6 +164,21 @@ function toConfig(entry: RoutineEntry): EntryConfig {
     setCount: entry.setCount,
     restBetweenSetsSeconds: entry.restBetweenSetsSeconds,
     restAfterSeconds: entry.restAfterSeconds,
+    instructions: entry.instructions ?? { es: '', en: '' },
+  }
+}
+
+function toEntry(id: string, exerciseId: string, position: number, config: EntryConfig): RoutineEntry {
+  const instructions = { es: config.instructions.es.trim(), en: config.instructions.en.trim() }
+  return {
+    id,
+    exerciseId,
+    position,
+    workSeconds: config.workSeconds,
+    setCount: config.setCount,
+    restBetweenSetsSeconds: config.restBetweenSetsSeconds,
+    restAfterSeconds: config.restAfterSeconds,
+    ...(instructions.es || instructions.en ? { instructions } : {}),
   }
 }
 

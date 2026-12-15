@@ -3,6 +3,7 @@ import { INITIAL_PREPARATION_SECONDS, type CatalogExercise, type Routine, type R
 export type ValidationCode =
   | 'required'
   | 'invalid-source'
+  | 'invalid-url'
   | 'invalid-integer'
   | 'must-be-positive'
   | 'must-be-non-negative'
@@ -45,11 +46,13 @@ export function validateCatalogExercise(exercise: CatalogExercise): ValidationIs
     issues.push(...validateName(exercise.seedNames.es, 'seedNames.es'))
     issues.push(...validateName(exercise.seedNames.en, 'seedNames.en'))
 
-    if (exercise.customName !== undefined) {
-      issues.push(...validateName(exercise.customName, 'customName'))
+    if (exercise.customNames !== undefined) {
+      issues.push(...validateName(exercise.customNames.es, 'customNames.es'))
+      issues.push(...validateName(exercise.customNames.en, 'customNames.en'))
     }
   } else if (exercise.source === 'custom') {
-    issues.push(...validateName(exercise.customName, 'customName'))
+    issues.push(...validateName(exercise.customNames.es, 'customNames.es'))
+    issues.push(...validateName(exercise.customNames.en, 'customNames.en'))
   } else {
     issues.push({ field: 'source', code: 'invalid-source' })
   }
@@ -98,7 +101,12 @@ export function validateRoutine(
   if (typeof routine.id !== 'string' || routine.id.trim().length === 0) {
     issues.push({ field: 'id', code: 'required' })
   }
-  issues.push(...validateName(routine.name))
+  issues.push(...validateName(routine.name.es, 'name.es'))
+  issues.push(...validateName(routine.name.en, 'name.en'))
+
+  if (routine.referenceUrl !== undefined && !isValidReferenceUrl(routine.referenceUrl)) {
+    issues.push({ field: 'referenceUrl', code: 'invalid-url' })
+  }
 
   if (routine.recommendedDaysPerWeek !== undefined) {
     issues.push(...validateInteger(routine.recommendedDaysPerWeek, 'recommendedDaysPerWeek', 'must-be-positive', 1))
@@ -155,6 +163,16 @@ export function validateRoutine(
   }
 
   return issues
+}
+
+function isValidReferenceUrl(value: string): boolean {
+  if (value.trim().length === 0) return true
+  try {
+    const url = new URL(value.trim())
+    return url.protocol === 'https:' || url.protocol === 'http:'
+  } catch {
+    return false
+  }
 }
 
 export function validateRoutineForStart(

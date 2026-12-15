@@ -35,7 +35,7 @@ function routineEntry(
 }
 
 function routine(entries: readonly RoutineEntry[], name = 'Rutina de prueba'): Routine {
-  return { id: 'routine-1', name, entries }
+  return { id: 'routine-1', name: { es: name, en: name }, entries }
 }
 
 describe('validación del dominio', () => {
@@ -45,18 +45,18 @@ describe('validación del dominio', () => {
   })
 
   it('valida nombres del catálogo y resuelve nombres seed por locale', () => {
-    expect(validateCatalogExercise({ id: 'custom', source: 'custom', customName: '   ' })).toContainEqual({
-      field: 'customName',
+    expect(validateCatalogExercise({ id: 'custom', source: 'custom', customNames: { es: '   ', en: '  ' } })).toContainEqual({
+      field: 'customNames.es',
       code: 'required',
     })
     expect(resolveExerciseName(seedExercise('squat', 'Sentadilla', 'Squat'), 'es')).toBe('Sentadilla')
     expect(resolveExerciseName(seedExercise('squat', 'Sentadilla', 'Squat'), 'en')).toBe('Squat')
     expect(
       resolveExerciseName(
-        { id: 'custom', source: 'custom', customName: '  Peso muerto  ' },
+        { id: 'custom', source: 'custom', customNames: { es: '  Peso muerto  ', en: '  Deadlift  ' } },
         'en',
       ),
-    ).toBe('  Peso muerto  ')
+    ).toBe('  Deadlift  ')
   })
 
   it.each([
@@ -192,7 +192,7 @@ describe('duración y construcción de fases', () => {
       routineEntry('first-entry', 'shared-exercise', 0, { workSeconds: 12 }),
     ]
     const catalog: CatalogExercise[] = [
-      { id: 'shared-exercise', source: 'seed', seedNames: { es: 'Equilibrio', en: 'Balance' }, customName: 'Mi nombre', imageId: 'image-1' },
+      { id: 'shared-exercise', source: 'seed', seedNames: { es: 'Equilibrio', en: 'Balance' }, customNames: { es: 'Mi nombre', en: 'My name' }, imageId: 'image-1' },
     ]
     const imageBytes = new Uint8Array([1, 2, 3])
     const session = createTrainingSession({
@@ -212,11 +212,11 @@ describe('duración y construcción de fases', () => {
     ])
     expect(session.routine.entries[0]?.exercise).toEqual({
       id: 'shared-exercise',
-      name: 'Mi nombre',
+      name: 'My name',
       imageId: 'image-1',
       imageSnapshot: { mimeType: 'image/png', bytes: new Uint8Array([1, 2, 3]) },
     })
-    expect(session.phases[0]?.exercise.name).toBe('Mi nombre')
+    expect(session.phases[0]?.exercise.name).toBe('My name')
   })
 
   it('valida que el cálculo se mantenga dentro del rango entero seguro', () => {

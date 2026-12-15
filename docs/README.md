@@ -1,11 +1,11 @@
 # Catálogo inicial — V1
 
-`exercises-v1.json` contiene los 51 ejercicios de la revisión de catálogo 1.3 de VivoRank Training, con nombres y descripciones breves en español e inglés. Es un manifiesto de contenido, no una definición del esquema físico de almacenamiento ni un contrato público de API.
+`exercises-v1.json` contiene los 51 ejercicios del catálogo inicial de VivoRank Training y 14 ejercicios tenísticos añadidos en la revisión 1.5, todos con nombres y descripciones breves en español e inglés. Es un manifiesto de contenido, no una definición del esquema físico de almacenamiento ni un contrato público de API.
 
 - `id`: identidad inicial estable, no derivar del nombre traducido.
 - `name.es`, `name.en`: nombres iniciales para ambos idiomas.
 - `description.es`, `description.en`: indicaciones generales de ejecución para ambos idiomas. Las indicaciones específicas de una incorporación en una rutina tienen prioridad.
-- `editorialGroup`: agrupación editorial para revisar los 51 registros; no exige categorías, filtros ni campos persistentes en el producto.
+- `editorialGroup`: agrupación editorial de los registros; no exige categorías, filtros ni campos persistentes en el producto.
 - `image`: referencia opcional a un recurso local autorizado. Todos los valores son `null` en este paquete. No hay imágenes demostrativas aportadas ni licencias verificadas.
 
 El manifiesto del catálogo no incluye series, tiempos, descansos ni prescripciones personales. La rutina editorial y sus indicaciones específicas se mantienen por separado en `src/content/routine-seeds.ts`; no interpretar las descripciones del catálogo como una recomendación para un usuario particular.
@@ -67,3 +67,25 @@ El documento funcional (§2.2.1, RF-23 a RF-25 y CA-25 a CA-29) es la fuente de 
 | seed-single-leg-leg-press | Prensa a una pierna | Single-leg leg press | lower-body |
 | seed-back-extension | Extensiones lumbares | Back extensions | core |
 | seed-agility-ladder | Pasos en escalera de coordinación | Agility ladder footwork | cardio-agility |
+| seed-inverted-plank | Plancha invertida | Reverse plank | core |
+| seed-horse-stance | Postura del caballo | Horse stance | lower-body |
+| seed-isometric-bottom-push-up | Flexión isométrica abajo | Bottom-position push-up hold | upper-body |
+| seed-pinch-grip | Agarre en pinza | Pinch grip | upper-body |
+| seed-elevated-heel-glute-bridge | Puente de glúteos con talones elevados | Elevated-heel glute bridge | lower-body |
+| seed-dead-hang | Suspensión pasiva en barra | Passive bar hang | upper-body |
+| seed-single-leg-calf-raise | Elevación unilateral de talón | Single-leg calf raise | lower-body |
+| seed-isometric-biceps-curl | Curl isométrico de bíceps | Isometric biceps curl | upper-body |
+| seed-tennis-shadow-forehand | Sombra de derecha | Shadow forehand | cardio-agility |
+| seed-tennis-hop-split-step | Salto y split step alternado | Alternating hop and split step | cardio-agility |
+| seed-tennis-shadow-backhand | Sombra de revés | Shadow backhand | cardio-agility |
+| seed-tennis-forehand-volley-shadow | Volea de derecha en sombra | Shadow forehand volley | cardio-agility |
+| seed-tennis-double-split-step | Doble split step | Double split step | cardio-agility |
+| seed-tennis-backhand-volley-shadow | Volea de revés en sombra | Shadow backhand volley | cardio-agility |
+| seed-russian-twist | Giros rusos | Russian twists | core |
+| seed-tennis-crossover-step | Pasos cruzados | Crossover steps | cardio-agility |
+| seed-tennis-shadow-backhand-slice | Sombra de revés cortado | Shadow backhand slice | cardio-agility |
+| seed-push-up-shoulder-tap | Toques de hombro en plancha alta | High-plank shoulder taps | core |
+| seed-tennis-split-step-crossover | Split step y paso cruzado | Split step and crossover | cardio-agility |
+| seed-tennis-forehand-single-leg-balance | Sombra de derecha en equilibrio a una pierna | Single-leg forehand shadow | cardio-agility |
+| seed-tennis-backhand-single-leg-balance | Sombra de revés en equilibrio a una pierna | Single-leg backhand shadow | cardio-agility |
+| seed-knee-to-shoulder-crunch | Crunch de rodillas al hombro | Knee-to-shoulder crunch | core |

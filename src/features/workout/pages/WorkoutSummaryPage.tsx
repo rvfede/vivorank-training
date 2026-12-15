@@ -35,7 +35,8 @@ export function WorkoutSummaryPage({ locale }: { readonly locale: Locale }) {
     <section className="page-content workout-summary" aria-labelledby="page-title">
       <div className="summary-mark" aria-hidden="true">✓</div>
       <p className="eyebrow">{locale === 'es' ? 'SESIÓN FINALIZADA' : 'SESSION FINISHED'}</p>
-      <h1 id="page-title">{session.routine.name}</h1>
+      <h1 id="page-title">{session.routine.name[locale]}</h1>
+      {session.routine.referenceUrl && <p><a className="button button-quiet" href={session.routine.referenceUrl} target="_blank" rel="noreferrer">{locale === 'es' ? 'Video de referencia' : 'Reference video'}</a></p>}
       <p className="page-description">
         {locale === 'es' ? 'Resumen de esta sesión, disponible solo en memoria.' : 'A summary of this session, kept in memory only.'}
       </p>
