@@ -6,3 +6,7 @@ node_modules/
 dist/
 coverage/
 *.tsbuildinfo
+
+# Local environment settings
+.env*
+!.env.example

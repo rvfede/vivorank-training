@@ -13,6 +13,7 @@ import { WorkoutSessionPage } from '../features/workout/pages/WorkoutSessionPage
 import { WorkoutSummaryPage } from '../features/workout/pages/WorkoutSummaryPage'
 import { WorkoutSessionProvider } from '../features/workout/WorkoutSessionProvider'
 import { NotFoundPage } from '../shared/components/NotFoundPage'
+import { AnalyticsPageViews } from './analytics'
 
 function AppRoutes() {
   const { preferences } = useSettings()
@@ -30,6 +31,8 @@ function AppRoutes() {
   }, [locale])
 
   return (
+    <>
+      <AnalyticsPageViews />
       <Routes>
         <Route element={<AppShell locale={locale} />}>
           <Route index element={<RoutineListPage locale={locale} />} />
@@ -46,6 +49,7 @@ function AppRoutes() {
           <Route path="*" element={<NotFoundPage locale={locale} />} />
         </Route>
       </Routes>
+    </>
   )
 }
 
